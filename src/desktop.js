@@ -1,8 +1,6 @@
 import { WIDGETS, isOn, toggleWidget } from './widgets.js';
-import { APPS } from './apps.js';
-import { BREEZE } from './icons.js';
 import { notify } from './notifications.js';
-import { desktop, iconsWrap, openApp, toggleApp, openWins } from './windowManager.js';
+import { desktop, toggleApp, openWins } from './windowManager.js';
 import { toggleDashboard } from './launcher.js';
 
 /* =========================================================
@@ -115,47 +113,45 @@ export function tickClock(){
   const timeSec = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true});
   const topClock = document.getElementById('topClock');
   if(topClock) topClock.textContent = timeSec;
+  document.getElementById('desktopDay').textContent = now.toLocaleDateString('en-GB', {weekday:'long'});
+  document.getElementById('desktopDate').textContent = now.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+  document.getElementById('desktopTime').textContent = now.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
 }
 
 tickClock();
 setInterval(tickClock, 1000);
 
-/* =========================================================
-   FLOATING DOCK (Matches Screenshot 1, 2, 3)
-   ========================================================= */
-
+/* Bottom application taskbar */
 const DOCK_APPS = [
-  { id: "launcher", title: "Applications",    icon: BREEZE.launcher, isLauncher: true },
-  { id: "discover", title: "Discover",        icon: BREEZE.discover },
-  { id: "settings", title: "System Settings", icon: BREEZE.settings },
-  { id: "clock",    title: "Clock",           icon: BREEZE.clock },
-  { id: "pgadmin",  title: "pgAdmin 4",       icon: BREEZE.pgadmin },
-  { id: "dolphin",  title: "Dolphin",         icon: BREEZE.dolphin },
-  { id: "falkon",   title: "Falkon",          icon: BREEZE.falkon },
-  { id: "terminal", title: "kitty",           icon: BREEZE.kitty },
-  { id: "firefox",  title: "Firefox",         icon: BREEZE.firefox },
-  { id: "vscode",   title: "Visual Studio Code", icon: BREEZE.vscode }
+  ['launcher', 'Applications', 'svg'],
+  ['discover', 'Discover', 'png'],
+  ['settings', 'System Settings', 'svg'],
+  ['clock', 'Clock', 'svg'],
+  ['pgadmin', 'pgAdmin 4', 'png'],
+  ['falkon', 'Falkon', 'png'],
+  ['dolphin', 'Dolphin', 'svg'],
+  ['terminal', 'kitty', 'svg'],
+  ['vscode', 'Visual Studio Code', 'png'],
+  ['firefox', 'Firefox', 'png'],
+  ['chatgpt', 'ChatGPT', 'png']
 ];
 
-export function buildDock(){
+export function buildIcons() {
   const dock = document.getElementById('dock');
-  if(!dock) return;
+  dock.innerHTML = DOCK_APPS.map(([id, title, extension]) => {
+    const icon = `<img class="dock-icon" src="assets/taskbar/${id}.${extension}" alt="">`;
+    const label = `class="dock-item" data-app="${id}" aria-label="${title}" title="${title}"`;
+    if (id === 'chatgpt') {
+      return `<a ${label} href="https://chatgpt.com/" target="_blank" rel="noopener">${icon}</a>`;
+    }
+    return `<button type="button" ${label}>${icon}</button>`;
+  }).join('');
 
-  dock.innerHTML = DOCK_APPS.map(item=>{
-    return `<button class="dock-item" data-app="${item.id}" title="${item.title}" aria-label="${item.title}">
-      <span class="dock-icon">${item.icon}</span>
-      <span class="dock-dot"></span>
-    </button>`;
-  }).join("");
-
-  dock.querySelectorAll('.dock-item').forEach(item=>{
-    item.addEventListener('click', ()=>{
-      const appId = item.dataset.app;
-      if(appId === 'launcher'){
-        toggleDashboard();
-      } else {
-        toggleApp(appId);
-      }
+  dock.querySelectorAll('button[data-app]').forEach(button => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.app;
+      if (id === 'launcher') toggleDashboard();
+      else toggleApp(id);
     });
   });
 }
@@ -178,20 +174,6 @@ export function updateDockIndicators(){
 }
 
 document.addEventListener('windowChange', updateDockIndicators);
-
-/* Desktop Icon support */
-export function buildIcons(){
-  // Leave desktop clean like screenshot 1, but icons container is ready if user turns them on in Settings
-  buildDock();
-}
-
-/* Subtle wallpaper parallax */
-document.addEventListener('pointermove', e=>{
-  if(e.pointerType==='touch') return;
-  const x = (e.clientX/window.innerWidth - 0.5) * 8;
-  const y = (e.clientY/window.innerHeight - 0.5) * 5;
-  desktop.style.backgroundPosition = `calc(50% + ${x}px) calc(50% + ${y}px)`;
-});
 
 export const PARTS = id => {
   if(!window.tsParticles) return;
@@ -219,27 +201,7 @@ export let desktopStarted = false;
 export function startDesktop(){
   if(desktopStarted) return;
   desktopStarted = true;
-  const intro = document.getElementById('intro');
-  if(intro) intro.remove();
-  PARTS('dparticles');
-
   wireTopBar();
-  buildDock();
-
-  // Open Dolphin maximized or default window matching screenshot 3!
-  setTimeout(()=>{
-    openApp('dolphin');
-    updateDockIndicators();
-  }, 600);
-
-  setTimeout(()=>notify('Welcome to Fedora 41', 'Session active for hardik. Plasma 6.2 (Wayland).', 'Fedora KDE'), 2200);
-
-  const hint = document.getElementById('hint');
-  if(hint){
-    hint.textContent = "Super key: Application Dashboard • Click dock items to launch • Top bar controls active";
-    setTimeout(()=>hint.classList.add('show'), 1500);
-    setTimeout(()=>hint.classList.remove('show'), 6000);
-  }
 }
 
 // Global hotkeys

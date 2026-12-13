@@ -1,8 +1,8 @@
-import { party } from './animations.js';
 import { APPS } from './apps.js';
-import { BREEZE, ICONS } from './icons.js';
+import { BREEZE, iconInstance } from './icons.js';
 import { toggleApp } from './windowManager.js';
-import { notify } from './notifications.js';
+import { lock } from './lock.js';
+import { exitOverview } from './overview.js';
 
 /* =========================================================
    APPLICATION DASHBOARD (Matches Screenshot 2)
@@ -16,11 +16,11 @@ export const dashCatList = document.getElementById('dashCatList');
 
 const FAVORITES_DEF = [
   { id: "firefox",  title: "Firefox",         icon: BREEZE.firefox },
-  { id: "contact",  title: "Kontact",         icon: BREEZE.kontact },
+  { id: "kontact",  title: "Kontact",         icon: BREEZE.kontact },
   { id: "settings", title: "System Settings", icon: BREEZE.settings },
   { id: "dolphin",  title: "Dolphin",         icon: BREEZE.dolphin },
-  { id: "about",    title: "KWrite",          icon: BREEZE.kwrite },
-  { id: "terminal", title: "Konsole",         icon: BREEZE.terminal },
+  { id: "kwrite",    title: "KWrite",          icon: BREEZE.kwrite },
+  { id: "konsole", title: "Konsole",         icon: BREEZE.terminal },
   { id: "discover", title: "Discover",        icon: BREEZE.discover }
 ];
 
@@ -42,26 +42,31 @@ const APP_CATEGORIES = {
   "opensource":["all", "dev"],
   "sysmon":   ["all", "system", "utilities"],
   "kcalc":    ["all", "utilities", "edu"],
-  "contact":  ["all", "internet", "office"]
+  "contact":  ["all", "internet", "office"],
+  "kontact": ["office"], "kwrite": ["utilities", "office"], "lmstudio": ["dev"],
+  "kooha": ["multimedia"], "kamoso": ["multimedia"]
 };
 
-let currentCat = "recent";
+const CATEGORIES = [['all', 'All Applications'], ['dev', 'Development'], ['internet', 'Internet'],
+  ['multimedia', 'Multimedia'], ['office', 'Office'], ['system', 'System'], ['utilities', 'Utilities']];
+let currentCat = "all";
+let launcherTrigger;
 
 export function buildDashboard(){
   if(!dashFavsGrid || !dashAppsGrid) return;
 
   // Build Favorites
   dashFavsGrid.innerHTML = FAVORITES_DEF.map(fav=>{
-    return `<div class="dash-tile fav-tile" data-id="${fav.id}" tabindex="0">
-      <div class="dash-tile-ic">${fav.icon}</div>
-      <span class="dash-tile-name">${fav.title}</span>
-    </div>`;
+    return `<button type="button" class="dash-app-btn fav-tile" data-id="${fav.id}">
+      <div class="dash-app-icon">${iconInstance(fav.icon)}</div>
+      <span class="dash-app-name">${fav.title}</span>
+    </button>`;
   }).join("");
 
-  dashFavsGrid.querySelectorAll('.dash-tile').forEach(tile=>{
+  dashFavsGrid.querySelectorAll('.dash-app-btn').forEach(tile=>{
     tile.addEventListener('click', ()=>{
-      toggleApp(tile.dataset.id, true);
       closeDashboard();
+      toggleApp(tile.dataset.id, true);
     });
   });
 
@@ -69,10 +74,11 @@ export function buildDashboard(){
   renderAppsGrid();
 
   // Wire Category Clicks
-  dashCatList.querySelectorAll('.dash-cat-item').forEach(item=>{
+  dashCatList.innerHTML = CATEGORIES.map(([id, name]) =>
+    `<button type="button" class="dash-cat-btn" data-cat="${id}" aria-pressed="${id === currentCat}">${name}</button>`).join('');
+  dashCatList.querySelectorAll('.dash-cat-btn').forEach(item=>{
     item.addEventListener('click', ()=>{
-      dashCatList.querySelectorAll('.dash-cat-item').forEach(x=>x.classList.remove('active'));
-      item.classList.add('active');
+      dashCatList.querySelectorAll('.dash-cat-btn').forEach(x=>x.setAttribute('aria-pressed', String(x === item)));
       currentCat = item.dataset.cat;
       filterDashboard(dashInput.value);
     });
@@ -81,8 +87,7 @@ export function buildDashboard(){
   // Wire Power Buttons
   document.getElementById('dashLogout')?.addEventListener('click', ()=>{
     closeDashboard();
-    document.getElementById('lock')?.classList.remove('unlocked');
-    notify('Session Locked', 'Click or press any key to unlock', 'Fedora');
+    lock();
   });
 
   document.getElementById('dashRestart')?.addEventListener('click', ()=>{
@@ -111,29 +116,35 @@ export function buildDashboard(){
 
 function renderAppsGrid(){
   dashAppsGrid.innerHTML = APPS.map(app=>{
-    return `<div class="dash-tile app-tile" data-id="${app.id}" data-name="${app.title.toLowerCase()}" tabindex="0">
-      <div class="dash-tile-ic">${app.icon}</div>
-      <span class="dash-tile-name">${app.title}</span>
-    </div>`;
+    return `<button type="button" class="dash-app-btn app-tile" data-id="${app.id}" data-name="${app.title.toLowerCase()}">
+      <div class="dash-app-icon">${iconInstance(app.icon)}</div>
+      <span class="dash-app-name">${app.title}</span>
+    </button>`;
   }).join("");
 
-  dashAppsGrid.querySelectorAll('.dash-tile').forEach(tile=>{
+  dashAppsGrid.querySelectorAll('.dash-app-btn').forEach(tile=>{
     tile.addEventListener('click', ()=>{
-      toggleApp(tile.dataset.id, true);
       closeDashboard();
+      toggleApp(tile.dataset.id, true);
     });
   });
 }
 
 export function openDashboard(){
+  if (document.querySelector('#intro, #lock.show')) return;
+  exitOverview();
+  launcherTrigger = document.activeElement;
+  dashOverlay.inert = false;
   dashOverlay.classList.add('open');
   dashInput.value = '';
   filterDashboard('');
-  setTimeout(()=>dashInput.focus(), 50);
+  dashInput.focus();
 }
 
 export function closeDashboard(){
   dashOverlay.classList.remove('open');
+  dashOverlay.inert = true;
+  launcherTrigger?.focus();
 }
 
 export function toggleDashboard(){
@@ -156,6 +167,11 @@ export function filterDashboard(q){
 }
 
 dashInput?.addEventListener('input', ()=>filterDashboard(dashInput.value));
+dashInput?.addEventListener('keydown', event => {
+  if (event.key !== 'Enter') return;
+  event.preventDefault();
+  [...dashAppsGrid.children].find(tile => tile.style.display !== 'none')?.click();
+});
 
 dashOverlay?.addEventListener('click', e=>{
   if(e.target === dashOverlay) closeDashboard();

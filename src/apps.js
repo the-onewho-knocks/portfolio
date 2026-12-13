@@ -1,10 +1,13 @@
-import { sysStats } from './widgets.js';
 import { sysmonWindowHTML, mountSysmon } from './sysmon.js';
 import { REPOS, SKILLS, RESUME } from '../data.js';
-import { BREEZE, GLYPHS, ICONS } from './icons.js';
+import { BREEZE, GLYPHS, ICONS, iconInstance } from './icons.js';
 import { notify } from './notifications.js';
 import { mountTerminal, termWindowHTML } from './terminal.js';
 import { desktop, toggleApp } from './windowManager.js';
+import {
+  browserWindowHTML, mountBrowser, clockWindowHTML, mountClock,
+  captureWindowHTML, mountCapture, lmStudioWindowHTML
+} from './desktopApps.js';
 
 /* Helper functions for Resume formatting */
 const rcIc = p => `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -149,8 +152,8 @@ export function projectsWindowHTML(){
       </div>
 
       <div class="dolphin-tools">
-        <button class="dtool-btn active" title="Split View">
-          <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><path d="M1 2h6v12H1zM9 2h6v12H9z"/></svg> Split
+        <button class="dtool-btn" id="dSplit" aria-pressed="false" title="Toggle file preview">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><path d="M1 2h6v12H1zM9 2h6v12H9z"/></svg> Preview
         </button>
         <button class="dtool-btn" id="dSearchToggle" title="Filter files">
           <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><line x1="11" y1="11" x2="15" y2="15"/></svg>
@@ -158,6 +161,7 @@ export function projectsWindowHTML(){
       </div>
     </div>
 
+    <input id="dSearch" class="dolphin-search" type="search" aria-label="Filter files in this folder" placeholder="Filter this folder…" hidden>
     <!-- Main Content: Sidebar + File Area -->
     <div class="dolphin-body">
       <!-- Places / Devices Sidebar -->
@@ -181,8 +185,8 @@ export function projectsWindowHTML(){
 
         <div class="dside-group">
           <div class="dside-title">Recent</div>
-          <div class="dside-item" data-folder="Recent Files"><span class="dside-ic">${BREEZE.folder}</span> Recent Files</div>
-          <div class="dside-item" data-folder="Recent Locations"><span class="dside-ic">${BREEZE.folder}</span> Recent Locations</div>
+          <div class="dside-item" data-folder="Recent Files"><span class="dside-ic">${iconInstance(BREEZE.folder)}</span> Recent Files</div>
+          <div class="dside-item" data-folder="Recent Locations"><span class="dside-ic">${iconInstance(BREEZE.folder)}</span> Recent Locations</div>
         </div>
 
         <div class="dside-group">
@@ -198,6 +202,7 @@ export function projectsWindowHTML(){
       <div class="dolphin-files-col">
         <div class="dolphin-file-grid" id="dFileGrid"></div>
       </div>
+      <pre class="dolphin-preview" hidden aria-label="File preview">Select a file to preview it.</pre>
     </div>
 
     <!-- Status Bar -->
@@ -212,16 +217,43 @@ export function projectsWindowHTML(){
 
 export function mountProjects(win){
   let currentFolder = "backend";
+  const history = [currentFolder];
+  let historyIndex = 0;
   const grid = win.querySelector('#dFileGrid');
   const crumbs = win.querySelector('#dBreadcrumbs');
   const status = win.querySelector('#dStatusText');
   const backBtn = win.querySelector('#dBack');
+  const forward = win.querySelector('#dFwd');
+  const search = win.querySelector('#dSearch');
+  const preview = win.querySelector('.dolphin-preview');
+  const split = win.querySelector('#dSplit');
+
+  function navigate(folder) {
+    if (!FS_DATA[folder] || folder === currentFolder) return;
+    history.splice(historyIndex + 1, history.length, folder);
+    historyIndex++;
+    render(folder);
+  }
+
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    grid.querySelectorAll('.dfile-item').forEach(item => {
+      item.hidden = !item.textContent.trim().toLowerCase().includes(query);
+    });
+  }
   const upBtn = win.querySelector('#dUp');
   const zoomSlider = win.querySelector('.dzoom-slider');
 
   function render(folderName){
     const data = FS_DATA[folderName] || FS_DATA["backend"];
     currentFolder = folderName;
+    win.querySelector('.ttitle').textContent = `${folderName} — Dolphin`;
+    backBtn.disabled = historyIndex === 0;
+    forward.disabled = historyIndex === history.length - 1;
+    backBtn.classList.toggle('dis', backBtn.disabled);
+    forward.classList.toggle('dis', forward.disabled);
+    search.value = '';
+    preview.textContent = 'Select a file to preview it.';
 
     // Update breadcrumbs
     crumbs.innerHTML = data.path.map((p, idx)=>{
@@ -230,7 +262,7 @@ export function mountProjects(win){
     }).join("");
 
     crumbs.querySelectorAll('.dcrumb').forEach(c=>{
-      c.addEventListener('click', ()=>render(c.dataset.target));
+      c.addEventListener('click', ()=>navigate(c.dataset.target));
     });
 
     // Render items
@@ -238,7 +270,7 @@ export function mountProjects(win){
     // Folders
     data.folders.forEach(f=>{
       html += `<div class="dfile-item folder" data-folder="${f}">
-        <div class="dfile-icon">${BREEZE.folder}</div>
+        <div class="dfile-icon">${iconInstance(BREEZE.folder)}</div>
         <div class="dfile-name">${f}</div>
       </div>`;
     });
@@ -250,7 +282,7 @@ export function mountProjects(win){
       else if(f.type === 'python') ic = BREEZE.filePython;
       
       html += `<div class="dfile-item file" data-file="${f.name}">
-        <div class="dfile-icon">${ic}</div>
+        <div class="dfile-icon">${iconInstance(ic)}</div>
         <div class="dfile-name">${f.name}</div>
       </div>`;
     });
@@ -262,7 +294,7 @@ export function mountProjects(win){
     grid.querySelectorAll('.dfile-item.folder').forEach(el=>{
       el.addEventListener('dblclick', ()=>{
         const target = el.dataset.folder;
-        if(FS_DATA[target]) render(target);
+        if(FS_DATA[target]) navigate(target);
         else notify('Directory empty', `${target}/ contains module files`, 'Dolphin');
       });
       el.addEventListener('click', ()=>{
@@ -276,6 +308,7 @@ export function mountProjects(win){
       el.addEventListener('click', ()=>{
         grid.querySelectorAll('.dfile-item').forEach(x=>x.classList.remove('selected'));
         el.classList.add('selected');
+        preview.textContent = FILE_CONTENTS[el.dataset.file] ?? 'This file has no preview.';
       });
     });
   }
@@ -309,8 +342,8 @@ export function mountProjects(win){
       win.querySelectorAll('.dside-item').forEach(x=>x.classList.remove('active'));
       item.classList.add('active');
       const target = item.dataset.folder;
-      if(FS_DATA[target]) render(target);
-      else render("backend");
+      if(FS_DATA[target]) navigate(target);
+      else notify("Place unavailable", "This portfolio shows selected project folders.", "Dolphin");
     });
   });
 
@@ -318,11 +351,23 @@ export function mountProjects(win){
     const cur = FS_DATA[currentFolder];
     if(cur && cur.path.length > 1){
       const parent = cur.path[cur.path.length - 2];
-      render(parent);
+      navigate(parent);
     }
   });
 
-  backBtn.addEventListener('click', ()=>render("project-gng"));
+  backBtn.addEventListener('click', () => render(history[--historyIndex]));
+  forward.addEventListener('click', () => render(history[++historyIndex]));
+  search.addEventListener('input', filter);
+  win.querySelector('#dSearchToggle').addEventListener('click', () => {
+    search.hidden = !search.hidden;
+    if (search.hidden) { search.value = ''; filter(); }
+    else search.focus();
+  });
+  split.addEventListener('click', () => {
+    preview.hidden = !preview.hidden;
+    split.setAttribute('aria-pressed', String(!preview.hidden));
+    split.classList.toggle('active', !preview.hidden);
+  });
 
   zoomSlider.addEventListener('input', e=>{
     grid.style.setProperty('--item-size', e.target.value + 'px');
@@ -439,31 +484,13 @@ export function mountPgAdmin(win){
    ========================================================= */
 export function vscodeWindowHTML(){
   return `<div class="vsc-wrap">
-    <div class="vsc-sidebar">
-      <div class="vsc-act-icon active" title="Explorer">📂</div>
-      <div class="vsc-act-icon" title="Search">🔍</div>
-      <div class="vsc-act-icon" title="Source Control">🌿</div>
-      <div class="vsc-act-icon" title="Run & Debug">▶️</div>
-      <div class="vsc-act-icon" title="Extensions">🧩</div>
-    </div>
-    <div class="vsc-explorer">
-      <div class="vsc-exp-title">EXPLORER: RESEARCHMATE</div>
-      <div class="vsc-tree-item open">📁 app</div>
-      <div class="vsc-tree-item file sub active">🐍 main.py</div>
-      <div class="vsc-tree-item file sub">🐍 rag_pipeline.py</div>
-      <div class="vsc-tree-item file sub">🐍 vector_store.py</div>
-      <div class="vsc-tree-item open">📁 config</div>
-      <div class="vsc-tree-item file sub">⚙️ settings.yaml</div>
-      <div class="vsc-tree-item file">🐳 Dockerfile</div>
-      <div class="vsc-tree-item file">📦 pyproject.toml</div>
-      <div class="vsc-tree-item file">📄 requirements.txt</div>
-    </div>
+    <nav class="vsc-explorer" aria-label="ResearchMate files">
+      <div class="vsc-exp-title">RESEARCHMATE / BACKEND</div>
+      ${['main.py','Dockerfile','pyproject.toml','requirements.txt','README.md'].map((name, index) =>
+        `<button class="vsc-tree-item file ${index === 0 ? 'active' : ''}" data-source="${name}" aria-pressed="${index === 0}">${name}</button>`).join('')}
+    </nav>
     <div class="vsc-editor-col">
-      <div class="vsc-tabs">
-        <div class="vsc-tab active">🐍 main.py <span class="vsc-close">✕</span></div>
-        <div class="vsc-tab">🐳 Dockerfile</div>
-        <div class="vsc-tab">📦 pyproject.toml</div>
-      </div>
+      <div class="vsc-tabs"><div class="vsc-tab active">main.py</div></div>
       <div class="vsc-code-area">
         <div class="vsc-gutters">
           ${Array.from({length:22}, (_,i)=>`<div>${i+1}</div>`).join('')}
@@ -494,60 +521,30 @@ pipeline = ResearchPipeline()
     results = <span class="kw">await</span> pipeline.search_and_summarize(query, top_k=top_k)
     <span class="kw">return</span> results</code></pre>
       </div>
-      <div class="vsc-term-panel">
-        <div class="vsc-term-hdr">TERMINAL: zsh (git:main)</div>
-        <div class="vsc-term-body">
-          <span style="color:#38bdf8">hardik@fedora</span>:<span style="color:#a78bfa">~/project-gng/researchmate/backend</span>$ uvicorn app.main:app --reload --port 8000<br>
-          <span style="color:#10b981">INFO</span>:     Uvicorn running on <b>http://127.0.0.1:8000</b> (Press CTRL+C to quit)<br>
-          <span style="color:#10b981">INFO</span>:     Application startup complete. Multi-agent graph compiled.
-        </div>
-      </div>
+      <div class="editor-footer"><a href="${REPOS[0].url}" target="_blank" rel="noopener">Repository ↗</a><span>Read-only preview</span></div>
     </div>
   </div>`;
 }
-export function mountVSCode(win){}
-
-/* =========================================================
-   CLOCK APP
-   ========================================================= */
-export function clockWindowHTML(){
-  return `<div class="pad clock-app-wrap">
-    <h2 class="wh">World Clocks</h2>
-    <div class="clock-grid">
-      <div class="clock-card">
-        <div class="clock-city">Pune, IN (IST)</div>
-        <div class="clock-time" id="cTimePune">--:--:--</div>
-        <div class="clock-sub">Local Time (UTC+5:30)</div>
-      </div>
-      <div class="clock-card">
-        <div class="clock-city">San Francisco, US (PST)</div>
-        <div class="clock-time" id="cTimeSF">--:--:--</div>
-        <div class="clock-sub">UTC-8:00</div>
-      </div>
-      <div class="clock-card">
-        <div class="clock-city">London, UK (GMT)</div>
-        <div class="clock-time" id="cTimeLon">--:--:--</div>
-        <div class="clock-sub">UTC+0:00</div>
-      </div>
-      <div class="clock-card">
-        <div class="clock-city">Tokyo, JP (JST)</div>
-        <div class="clock-time" id="cTimeTyo">--:--:--</div>
-        <div class="clock-sub">UTC+9:00</div>
-      </div>
-    </div>
-  </div>`;
-}
-export function mountClock(win){
-  function tick(){
-    const now = new Date();
-    win.querySelector('#cTimePune').textContent = now.toLocaleTimeString('en-US', {timeZone:'Asia/Kolkata', hour12:true});
-    win.querySelector('#cTimeSF').textContent = now.toLocaleTimeString('en-US', {timeZone:'America/Los_Angeles', hour12:true});
-    win.querySelector('#cTimeLon').textContent = now.toLocaleTimeString('en-US', {timeZone:'Europe/London', hour12:true});
-    win.querySelector('#cTimeTyo').textContent = now.toLocaleTimeString('en-US', {timeZone:'Asia/Tokyo', hour12:true});
-  }
-  tick();
-  const iv = setInterval(tick, 1000);
-  new MutationObserver(()=>{ if(!document.body.contains(win)) clearInterval(iv); }).observe(document.body,{childList:true});
+export function mountVSCode(win) {
+  const code = win.querySelector('.vsc-code code');
+  const original = code.innerHTML;
+  const links = [...win.querySelectorAll('[data-source]')];
+  links.forEach(button => button.addEventListener('click', () => {
+    const filename = button.dataset.source;
+    if (filename === 'main.py') code.innerHTML = original;
+    else code.textContent = FILE_CONTENTS[filename];
+    const lines = code.textContent.split('\n');
+    win.querySelector('.vsc-gutters').replaceChildren(...lines.map((_, index) => {
+      const number = document.createElement('div');
+      number.textContent = index + 1;
+      return number;
+    }));
+    win.querySelector('.vsc-tab').textContent = filename;
+    links.forEach(link => {
+      link.classList.toggle('active', link === button);
+      link.setAttribute('aria-pressed', String(link === button));
+    });
+  }));
 }
 
 /* =========================================================
@@ -560,39 +557,45 @@ export function discoverWindowHTML(){
     { name: "PostgreSQL", ver: "16.4", desc: "Advanced SQL database with pgvector semantic search.", cat: "Databases" },
     { name: "RabbitMQ", ver: "3.13.0", desc: "Robust asynchronous message broker for job queues.", cat: "Infrastructure" },
     { name: "Docker & Podman", ver: "27.1.1", desc: "Container virtualization & reproducible runtimes.", cat: "Infrastructure" },
-    { name: "Fedora Linux", ver: "41 (Rawhide)", desc: "Cutting-edge workstation OS with KDE Plasma 6.2.", cat: "System" }
+    { name: "Fedora Linux", ver: "44", desc: "Workstation OS with KDE Plasma.", cat: "System" }
   ];
-  return `<div class="pad">
-    <h2 class="wh">Software Center — Discover</h2>
-    <div class="lede">Installed engineering packages, developer toolchains, and runtime environments.</div>
-    <div class="disc-grid">
-      ${pkgs.map(p=>`<div class="disc-card">
-        <div class="disc-hdr">
-          <b>${p.name}</b>
-          <span class="disc-badge">Installed</span>
-        </div>
-        <div class="disc-ver">v${p.ver} · ${p.cat}</div>
-        <div class="disc-desc">${p.desc}</div>
-      </div>`).join('')}
+  return `<div class="plasma-app discover-app">
+    <nav class="plasma-nav" aria-label="Package categories">
+      ${['All packages', ...new Set(pkgs.map(pkg => pkg.cat))].map((category, index) =>
+        `<button class="plasma-nav-button" data-package-category="${category}" aria-pressed="${index === 0}">${category}</button>`).join('')}
+    </nav>
+    <div class="plasma-main">
+      <h2 class="app-heading">Engineering toolchain</h2>
+      <div class="package-list">
+        <input type="search" aria-label="Find a package" placeholder="Find a package…">
+        ${pkgs.map(pkg => `<article data-package="${pkg.cat}">
+          <div><b>${pkg.name}</b><p>${pkg.desc}</p></div><small>${pkg.ver}</small>
+        </article>`).join('')}
+        <p data-package-empty hidden>No matching packages</p>
+      </div>
     </div>
   </div>`;
 }
 
-/* =========================================================
-   BROWSER APP (Firefox / Falkon)
-   ========================================================= */
-export function browserWindowHTML(){
-  return `<div class="browser-wrap">
-    <div class="browser-toolbar">
-      <button class="bnav-btn">‹</button>
-      <button class="bnav-btn">›</button>
-      <button class="bnav-btn">↺</button>
-      <div class="browser-url">🔒 https://github.com/the-onewho-knocks</div>
-    </div>
-    <div class="browser-body">
-      <iframe src="https://github.com/the-onewho-knocks" style="width:100%;height:100%;border:none;background:#fff;" title="Hardik Borse GitHub"></iframe>
-    </div>
-  </div>`;
+function mountDiscover(win) {
+  const search = win.querySelector('input[type="search"]');
+  const groups = [...win.querySelectorAll('[data-package-category]')];
+  const packages = [...win.querySelectorAll('[data-package]')];
+  let category = groups[0];
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    packages.forEach(pkg => {
+      pkg.hidden = (category !== groups[0] && category.dataset.packageCategory !== pkg.dataset.package)
+        || !pkg.textContent.toLowerCase().includes(query);
+    });
+    win.querySelector('[data-package-empty]').hidden = packages.some(pkg => !pkg.hidden);
+  }
+  search.addEventListener('input', filter);
+  groups.forEach(group => group.addEventListener('click', () => {
+    category = group;
+    groups.forEach(button => button.setAttribute('aria-pressed', String(button === group)));
+    filter();
+  }));
 }
 
 /* =========================================================
@@ -785,8 +788,7 @@ export function contactWindowHTML(){
 }
 
 export const WALLS = [
-  { id: 'twilight', n: 'Japanese Twilight (Fedora)', bg: 'url("assets/wallpaper-clean.jpg") center center/cover no-repeat' },
-  { id: 'original', n: 'Fedora Rice (Original)', bg: 'url("assets/wallpaper-desktop.jpg") center center/cover no-repeat' },
+  { id: 'twilight', n: 'Japanese Twilight (Fedora)', bg: 'url("assets/wallpaper-02.png") center center/cover no-repeat' },
   { id: 'fedora', n: 'Fedora Blue', bg: 'radial-gradient(900px 600px at 80% 10%,rgba(90,160,255,.35),transparent 60%),linear-gradient(160deg,#0b1a33,#16396a 55%,#2a6fb0)' },
   { id: 'midnight', n: 'Midnight Purple', bg: 'radial-gradient(900px 600px at 20% 0%,rgba(139,124,246,.35),transparent 60%),linear-gradient(160deg,#07070f,#15102e 60%,#2a1b55)' },
   { id: 'ember', n: 'Ember Dark', bg: 'linear-gradient(160deg,#1a0b14,#4a1530 55%,#c2410c)' }
@@ -794,36 +796,68 @@ export const WALLS = [
 export let wallCur = 'twilight';
 
 export function settingsWindowHTML(){
-  return `<div class="fm">
-    <div class="fm-side">
-      <h4>Appearance</h4>
-      <div class="fm-item active">Wallpaper</div>
-      <div class="fm-item">Colors &amp; Theme</div>
-      <div class="fm-item">Window Decorations</div>
-      <h4>System</h4>
-      <div class="fm-item">About this System</div>
-    </div>
-    <div class="fm-col">
-      <div class="fm-bar"><b>Wallpaper &amp; Desktop Themes</b></div>
-      <div class="fm-main">
-        <div class="wp-grid">
-          ${WALLS.map(w=>`<div class="wp-i ${w.id===wallCur?'sel':''}" data-w="${w.id}">
-            <div class="wp-th" style="background:${w.bg};background-size:cover;background-position:center;"></div>
-            <span>${w.n}</span>
-          </div>`).join('')}
-        </div>
-      </div>
+  return `<div class="plasma-app settings-app">
+    <nav class="plasma-nav" aria-label="System settings">
+      <button class="plasma-nav-button" data-settings="quick" aria-pressed="true">Quick Settings</button>
+      <button class="plasma-nav-button" data-settings="wallpaper" aria-pressed="false">Wallpaper</button>
+      <button class="plasma-nav-button" data-settings="system" aria-pressed="false">About This System</button>
+    </nav>
+    <div class="plasma-main">
+      <h2 class="app-heading">Quick Settings</h2>
+      <section class="settings-page" data-settings-view="quick">
+        <fieldset><legend>Appearance</legend>
+          <div class="theme-choices">${[['light','Breeze'], ['dark','Breeze Dark'], ['auto','Automatic']].map(([id, name]) =>
+            `<button class="theme-choice" data-theme="${id}" aria-pressed="false"><span class="theme-preview"></span>${name}</button>`).join('')}
+          </div>
+          <button class="app-button" data-settings-link="wallpaper">Change wallpaper</button>
+        </fieldset>
+        <fieldset><legend>Window animations</legend>
+          <label class="settings-speed">Animation speed
+            <input type="range" min="0" max="800" step="20" value="${800 - Number(desktop.dataset.animationDuration ?? 460)}">
+          </label>
+          <div class="settings-range-labels"><span>Slow</span><span>Instant</span></div>
+        </fieldset>
+      </section>
+      <section class="settings-page" data-settings-view="wallpaper" hidden>
+        <div class="wp-grid">${WALLS.map(wall => `<button class="wp-i ${wall.id === wallCur ? 'sel' : ''}" data-w="${wall.id}">
+          <span class="wp-th" style='background:${wall.bg}'></span><span>${wall.n}</span>
+        </button>`).join('')}</div>
+      </section>
+      <section class="settings-page" data-settings-view="system" hidden>
+        <h3>Fedora Linux 44</h3><p>KDE Plasma Desktop Edition</p>
+        <p>Hardik Borse’s interactive portfolio</p>
+        <a class="app-button" href="https://apps.kde.org/" target="_blank" rel="noopener">KDE Applications ↗</a>
+      </section>
     </div>
   </div>`;
 }
 
-export function mountSettings(win){
-  win.querySelectorAll('.wp-i').forEach(i=>i.addEventListener('click',()=>{
-    const w = WALLS.find(x=>x.id===i.dataset.w);
-    wallCur = w.id;
-    desktop.style.background = w.bg;
-    win.querySelectorAll('.wp-i').forEach(x=>x.classList.toggle('sel', x===i));
-    notify('Wallpaper changed', w.n, 'System Settings');
+export function mountSettings(win) {
+  const pages = [...win.querySelectorAll('[data-settings-view]')];
+  const nav = [...win.querySelectorAll('[data-settings]')];
+  const themes = [...win.querySelectorAll('[data-theme]')];
+  function showPage(id) {
+    pages.forEach(page => { page.hidden = page.dataset.settingsView !== id; });
+    nav.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.settings === id)));
+    win.querySelector('.app-heading').textContent = nav.find(button => button.dataset.settings === id).textContent;
+  }
+  function setTheme(id) {
+    document.body.dataset.theme = id;
+    themes.forEach(theme => theme.setAttribute('aria-pressed', String(theme.dataset.theme === id)));
+  }
+  setTheme(document.body.dataset.theme || 'dark');
+  nav.forEach(button => button.addEventListener('click', () => showPage(button.dataset.settings)));
+  win.querySelector('[data-settings-link]').addEventListener('click', () => showPage('wallpaper'));
+  themes.forEach(theme => theme.addEventListener('click', () => setTheme(theme.dataset.theme)));
+  win.querySelector('input[type="range"]').addEventListener('input', event => {
+    desktop.dataset.animationDuration = 800 - event.currentTarget.valueAsNumber;
+  });
+  const wallpapers = [...win.querySelectorAll('[data-w]')];
+  wallpapers.forEach(button => button.addEventListener('click', () => {
+    const wall = WALLS.find(item => item.id === button.dataset.w);
+    wallCur = wall.id;
+    desktop.style.background = wall.bg;
+    wallpapers.forEach(item => item.classList.toggle('sel', item === button));
   }));
 }
 
@@ -837,16 +871,21 @@ export const APPS = [
   {id:"konsole",   title:"Konsole",         winTitle:"hardik@fedora: ~ — Konsole",        icon:BREEZE.terminal,  w:760, h:540, html:termWindowHTML, onMount:mountTerminal, nodesk:true},
   {id:"vscode",    title:"VS Code",         winTitle:"backend [WSL: Fedora] — VS Code",   icon:BREEZE.vscode,    w:960, h:620, html:vscodeWindowHTML, onMount:mountVSCode},
   {id:"pgadmin",   title:"pgAdmin 4",       winTitle:"pgAdmin 4 — PostgreSQL 16",         icon:BREEZE.pgadmin,   w:940, h:600, html:pgadminWindowHTML, onMount:mountPgAdmin},
-  {id:"clock",     title:"Clock",           winTitle:"Clock & World Time",                icon:BREEZE.clock,     w:620, h:440, html:clockWindowHTML, onMount:mountClock},
-  {id:"discover",  title:"Discover",        winTitle:"Software Center — Discover",        icon:BREEZE.discover,  w:780, h:540, html:discoverWindowHTML},
-  {id:"falkon",    title:"Falkon",          winTitle:"Falkon Web Browser",                icon:BREEZE.falkon,    w:880, h:580, html:browserWindowHTML},
-  {id:"firefox",   title:"Firefox",         winTitle:"Firefox Browser",                   icon:BREEZE.firefox,   w:880, h:580, html:browserWindowHTML, nodesk:true},
-  {id:"settings",  title:"System Settings", winTitle:"Appearance — System Settings",      icon:BREEZE.settings,  w:680, h:460, html:settingsWindowHTML, onMount:mountSettings},
+  {id:"clock",     title:"Clock",           winTitle:"Clock",                icon:BREEZE.clock,     w:620, h:440, html:clockWindowHTML, onMount:mountClock},
+  {id:"discover",  title:"Discover",        winTitle:"Software Center — Discover",        icon:BREEZE.discover,  w:780, h:540, html:discoverWindowHTML, onMount:mountDiscover},
+  {id:"falkon",    title:"Falkon",          winTitle:"Falkon Web Browser",                icon:BREEZE.falkon,    w:880, h:580, html:browserWindowHTML, onMount:mountBrowser},
+  {id:"firefox",   title:"Firefox",         winTitle:"Firefox Browser",                   icon:BREEZE.firefox,   w:880, h:580, html:browserWindowHTML, onMount:mountBrowser, nodesk:true},
+  {id:"settings",  title:"System Settings", winTitle:"System Settings",      icon:BREEZE.settings,  w:830, h:520, html:settingsWindowHTML, onMount:mountSettings},
   {id:"about",     title:"About Me",        winTitle:"about.md — Kate",                   icon:BREEZE.about,     w:660, h:520, html:aboutWindowHTML, onMount:mountKate},
   {id:"resume",    title:"Resume",          winTitle:"resume.pdf — Okular",               icon:BREEZE.resume,    w:760, h:620, html:resumeWindowHTML, onMount:mountResume},
   {id:"skills",    title:"Skills",          winTitle:"Technical Skills",                  icon:BREEZE.skills,    w:560, h:540, html:skillsWindowHTML},
   {id:"opensource",title:"Open Source",     winTitle:"Open Source Contributions",         icon:BREEZE.opensource,w:600, h:520, html:openSourceWindowHTML},
   {id:"sysmon",    title:"System Monitor",  winTitle:"System Monitor",                    icon:BREEZE.sysmon,    w:940, h:640, html:sysmonWindowHTML, onMount:mountSysmon},
   {id:"kcalc",     title:"KCalc",           winTitle:"Calculator — KCalc",                icon:BREEZE.kcalc,     w:340, h:440, html:kcalcWindowHTML, onMount:mountKCalc},
+  {id:"kwrite", title:"KWrite", winTitle:"about.md — KWrite", icon:BREEZE.kwrite, w:660, h:480, html:aboutWindowHTML, onMount:mountKate},
+  {id:"kontact", title:"Kontact", winTitle:"Hardik Borse — Kontact", icon:BREEZE.kontact, w:500, h:430, html:contactWindowHTML},
+  {id:"lmstudio", title:"LM Studio", icon:BREEZE.sysmon, w:600, h:390, html:lmStudioWindowHTML},
+  {id:"kooha", title:"Kooha", icon:BREEZE.settings, w:520, h:400, html:captureWindowHTML, onMount:mountCapture},
+  {id:"kamoso", title:"Kamoso", icon:BREEZE.clock, w:600, h:450, html:captureWindowHTML, onMount:mountCapture},
   {id:"contact",   title:"Contact",         winTitle:"Contact Hardik",                    icon:BREEZE.contact,   w:480, h:400, html:contactWindowHTML}
 ];

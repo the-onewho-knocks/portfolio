@@ -82,11 +82,14 @@
 </header>
 
 <div id="desktop">
-  <div id="dparticles"></div>
-  <div id="icons"></div>
+  <div class="desktop-clock" aria-hidden="true">
+    <div id="desktopDay"></div>
+    <div id="desktopDate"></div>
+    <div id="desktopTime"></div>
+  </div>
 </div>
 
-<nav id="dock" aria-label="Application Dock"></nav>
+<nav id="dock" aria-label="Application taskbar"></nav>
 <div id="taskbar" style="display:none;"></div>
 
 
@@ -101,12 +104,12 @@
 </div>
 
 
-<div id="app-dashboard" class="hidden" role="dialog" aria-modal="true" aria-label="Application Dashboard">
+<div id="app-dashboard" inert role="dialog" aria-modal="true" aria-label="Application Dashboard">
   <div class="dash-inner">
     <div class="dash-search-row">
       <div class="dash-search-box">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="dashSearchInput" placeholder="Search..." autocomplete="off">
+        <input type="text" id="dashSearchInput" aria-label="Search applications" placeholder="Search applications…" autocomplete="off">
       </div>
     </div>
     <div class="dash-body">
@@ -150,8 +153,8 @@
 <div id="osd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg><div class="osd-bar"><i></i></div><span>70%</span></div>
 <div class="hint" id="hint">Tap an icon to open • Ctrl+Alt+T: Konsole • Alt+Space: KRunner • drag a window to an edge to snap</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tsparticles-slim@2.12.0/tsparticles.slim.bundle.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/tsparticles-slim@2.12.0/tsparticles.slim.bundle.min.js"></script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

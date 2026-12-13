@@ -8,31 +8,47 @@ export function party(){
   desktop.style.transition='filter .6s'; let k=0;
   const iv=setInterval(()=>{ k++; desktop.style.filter=k>6?'':'hue-rotate('+(k*60)+'deg) saturate(1.5)'; if(k>6) clearInterval(iv); },500);
 }
-/* monitor zoom + boot -> lock screen -> desktop */
-function finishIntro(){ lock().then(startDesktop); }
+/* Keep the illustrated monitor zoom available even when external scripts cannot load. */
+export function runIntro() {
+  const intro = document.getElementById('intro');
+  const scene = document.getElementById('scene');
+  const screen = document.getElementById('monScreen');
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    intro.remove();
+    lock().then(startDesktop);
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finish();
+    return;
+  }
 
-export function runIntro(){
-  const intro=document.getElementById('intro');
-  if(!window.gsap||matchMedia('(prefers-reduced-motion: reduce)').matches){ finishIntro(); return; }
-  const scene=document.getElementById('scene'), screen=document.getElementById('monScreen');
-  const fit=innerWidth/innerHeight>=1 ? Math.max(innerWidth/740,innerHeight/592) : Math.min(innerWidth/740,innerHeight/592);
-  gsap.set(scene,{scale:fit,opacity:0});
-  const r=screen.getBoundingClientRect();
-  const f=Math.max(innerWidth/r.width,innerHeight/r.height)*1.03;
-  const px=r.left+r.width/2-innerWidth/2, py=r.top+r.height/2-innerHeight/2;
-  const lines=['[  OK  ] Reached target Basic System.','[  OK  ] Mounted /home (btrfs).','[  OK  ] Started Network Manager.','[  OK  ] Started Firewall (firewalld).','[  OK  ] Started Bluetooth service.','[  OK  ] Started Power Profiles Daemon.','[  OK  ] Started Simple Desktop Display Manager.','[  OK  ] Reached target Graphical Interface.','','Fedora Linux 44 (KDE Plasma Desktop Edition)','Starting session for hardik\u2026'];
-  document.getElementById('osLog').innerHTML=lines.map(l=>'<p>'+l.replace('OK','<b>OK</b>')+'</p>').join('');
-  const tl=gsap.timeline();
-  tl.to(scene,{opacity:1,duration:1.2})
-    .to(screen,{boxShadow:'0 0 60px rgba(150,120,255,.65)',duration:.6},1.4)
-    .to('.osSplash',{opacity:1,duration:.6},1.4)
-    .to('.fill',{clipPath:'inset(0% 0% 0% 0%)',duration:3.2,ease:'none'},2)
-    .to('#bootFill',{width:'100%',duration:3.2,ease:'none'},2)
-    .to(scene,{scale:fit*f,x:-f*px,y:-f*py,duration:2.8,ease:'power3.inOut'},2.4)
-    .to('.osSplash',{opacity:0,duration:.35},5.4)
-    .to('#osLog',{opacity:1,duration:.1},5.6)
-    .to('#osLog p',{opacity:1,duration:.01,stagger:.13},5.7)
-    .to(intro,{opacity:0,duration:.8},7.7)
-    .call(finishIntro);
-  document.getElementById('skipIntro').addEventListener('click',()=>{ tl.kill(); gsap.to(intro,{opacity:0,duration:.4,onComplete:finishIntro}); });
+  const fit = Math.min(innerWidth / 740, innerHeight / 592);
+  scene.style.transform = `scale(${fit})`;
+  const r = screen.getBoundingClientRect();
+  const zoom = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.03;
+  const x = (innerWidth / 2 - r.left - r.width / 2) * zoom;
+  const y = (innerHeight / 2 - r.top - r.height / 2) * zoom;
+  const play = (el, keyframes, delay, duration, easing = 'linear') =>
+    el.animate(keyframes, {delay, duration, easing, fill:'both'});
+
+  play(scene, [{opacity:0}, {opacity:1}], 0, 1050, 'ease-out');
+  play(scene, [{transform:`scale(${fit})`}, {transform:`translate(${x}px,${y}px) scale(${fit * zoom})`}],
+    2200, 2650, 'cubic-bezier(.65,0,.21,1)');
+  play(screen, [{boxShadow:'0 0 0 #977aff00'}, {boxShadow:'0 0 60px #977affa6'}], 1100, 850);
+  play(document.querySelector('.osSplash'), [
+    {opacity:0}, {opacity:1, offset:.17}, {opacity:1, offset:.92}, {opacity:0}
+  ], 1100, 3900);
+  play(document.querySelector('.osLogo .fill'), [{clipPath:'inset(100% 0 0)'}, {clipPath:'inset(0)'}], 1730, 3120);
+  play(document.getElementById('bootFill'), [{width:'0%'}, {width:'100%'}], 1730, 3120);
+  const log = document.getElementById('osLog');
+  const messages = ['Reached target Basic System.', 'Mounted /home (btrfs).', 'Started Network Manager.',
+    'Started Simple Desktop Display Manager.', 'Reached target Graphical Interface.', 'Starting Fedora KDE Plasma session…'];
+  log.innerHTML = messages.map(message => `<p>[  <b>OK</b>  ] ${message}</p>`).join('');
+  play(log, [{opacity:0}, {opacity:1}], 4980, 150);
+  [...log.children].forEach((line, index) => play(line, [{opacity:0}, {opacity:1}], 5050 + index * 135, 40));
+  play(intro, [{opacity:1}, {opacity:0}], 6550, 600, 'ease-in-out').onfinish = finish;
+  document.getElementById('skipIntro').addEventListener('click', finish, {once:true});
 }

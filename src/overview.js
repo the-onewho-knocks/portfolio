@@ -1,6 +1,7 @@
 /* Overview effect (Phase 2.2): real windows shrink into a live grid */
 import { openWins, focusWin, closeWin } from './windowManager.js';
 import { APPS } from './apps.js';
+import { iconInstance } from './icons.js';
 
 let on = false, layer = null, cool = false, labels = [];
 
@@ -36,7 +37,7 @@ export function enterOverview(){
     const app = APPS.find(a => a.id === id) || {title:id, icon:''};
     const el = document.createElement('div'); el.className = 'ov-lab';
     el.style.cssText = `left:${left}px;top:${tp + r.height * s + 6}px;width:${Math.max(r.width * s, 90)}px`;
-    el.innerHTML = `${app.icon}<span>${app.title}</span><button class="ov-x" aria-label="Close ${app.title}">\u2715</button>`;
+    el.innerHTML = `${iconInstance(app.icon)}<span>${app.title}</span><button class="ov-x" aria-label="Close ${app.title}">\u2715</button>`;
     el.querySelector('.ov-x').addEventListener('click', e => { e.stopPropagation(); closeWin(id); el.remove(); if (!layer.querySelector('.ov-lab')) layer.classList.add('empty'); });
     layer.appendChild(el); labels.push(el);
   });
@@ -70,5 +71,6 @@ document.addEventListener('keydown', e => {
 /* hot corner: top-left */
 document.addEventListener('pointermove', e => {
   if (e.pointerType === 'touch' || cool || e.clientX > 3 || e.clientY > 3) return;
+  if (!Object.values(openWins).some(win => !win.minimized) || document.querySelector('#app-dashboard.open, #lock.show, #intro')) return;
   cool = true; setTimeout(() => cool = false, 900); toggleOverview();
 });
