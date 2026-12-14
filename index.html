@@ -51,7 +51,7 @@
     <button class="tb-btn" id="topAudioBtn" title="Audio volume" aria-label="Audio">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
     </button>
-    <button class="tb-btn" id="topNetBtn" title="Wi-Fi / Network" aria-label="Network">
+    <button class="tb-btn" id="topNetBtn" title="Wi-Fi" aria-label="Wi-Fi" aria-controls="netPop" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
     </button>
   </div>
@@ -87,17 +87,14 @@
     <div id="desktopDate"></div>
     <div id="desktopTime"></div>
   </div>
+  <div id="icons" class="desktop-shortcuts" role="group" aria-label="Desktop shortcuts"></div>
 </div>
 
 <nav id="dock" aria-label="Application taskbar"></nav>
 <div id="taskbar" style="display:none;"></div>
 
 
-<div class="tray-pop" id="netPop">
-  <div class="tp-title">Network</div>
-  <div class="tp-row"><span class="dot"></span> Connected — Ethernet</div>
-  <div class="tp-row muted" id="netMeta">↓ 0 Mbps · ↑ 0 Mbps</div>
-</div>
+<section class="tray-pop" id="netPop" aria-label="Wi-Fi networks"></section>
 <div class="tray-pop" id="volPop">
   <div class="tp-title">Volume — <span id="volVal">70</span>%</div>
   <input type="range" id="volSlider" min="0" max="100" value="70">

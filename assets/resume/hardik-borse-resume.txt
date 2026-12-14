@@ -1,0 +1,59 @@
+Hardik Borse
+Phone: 9370353250 | Email: borsehardik@gmail.com
+LinkedIn: https://www.linkedin.com/in/hardik-borse-aa7729324/
+GitHub: https://github.com/the-onewho-knocks
+
+Education
+Dr. D. Y. Patil Institute of Engineering, Management and Research                                    Jun 2023 – May 2027
+B.E. Artificial Intelligence and Data Science (SGPA: 7.76/10)                                            Pune, Maharashtra
+Open Source Contributions
+ClickHouse                                                                                                       Jul 2026 Link
+clickhouse-go (Go)
+– Contributed to ClickHouse’s official Go client, eliminating a panic-prone initialization path and simplifying server-version
+   checks by replacing runtime YAML metadata parsing with constant-based minimum-version validation.
+Grafana                                                                                                          Jul 2026 Link
+k6 (Go)
+– Improved executor context lifecycle management in k6 by retaining and explicitly invoking deadline-context cancellation
+   across cleanup paths, removing a suppressed govet warning.
+Apache Software Foundation                                                                                      Jun 2026 Link
+Apache Iceberg Go
+– Implemented v3 first row id support in manifest writing while preserving backward compatibility.
+– Collaborated with maintainers to redesign the API, strengthen row-ID allocation correctness, and expand test coverage for
+   manifest versioning and row inheritance.
+– Fixed a runtime panic in equality-delete planning for binary partition values by introducing safe, type-sensitive partition
+   comparison using maps.EqualFunc and reflect.DeepEqual, with regression tests.
+
+Projects
+HexaFinance - Multi-Agent AI Financial Research Platform                                                            GitHub
+Python, FastAPI, LangGraph, Qdrant, Go, React, TypeScript, PostgreSQL, Redis
+– Built a production-grade financial backend in Go using Clean Architecture, exposing 25+ REST APIs for users, portfolios,
+  transactions, and expenses.
+– Reduced market data latency by 60–70% using a Redis cache-aside strategy with PostgreSQL persistence via pgx.
+– Built an agentic AI system using LangGraph and FastAPI that performs planning, tool selection, and multi-step execution
+  across 6 specialized agents for autonomous stock research.
+– Built a production RAG pipeline using Qdrant vector search, Gemini embeddings, semantic retrieval, and document chunking
+  to ground LLM responses in SEC filings.
+– Built an LLM orchestration layer supporting Gemini and Groq with dynamic provider routing while integrating Finnhub,
+  FMP, Polygon, and SEC EDGAR into a unified AI pipeline.
+– Built a React and TypeScript frontend with portfolio dashboards and interactive charts for stock analysis.
+PipelineForge                                                                                                        GitHub
+Go, RabbitMQ, PostgreSQL, Prometheus, Grafana
+– Built an asynchronous data pipeline for GitHub repository ingestion using a producer-consumer architecture.
+– Decoupled ingestion and processing using RabbitMQ, enabling queue-based buffering and backpressure handling.
+– Implemented concurrent workers with context-aware cancellation for reliable message processing.
+– Instrumented 10+ Prometheus metrics tracking throughput, database inserts, errors, and p95 latency.
+– Implemented GitHub Actions CI/CD pipelines to automate testing, builds, and deployment workflows.
+– Designed Grafana dashboards and alerting rules for worker downtime, stalled pipelines, and high latency.
+Technical Skills
+  Languages: Python, JavaScript (ES6+), TypeScript, Go, SQL, Bash
+  Frontend: React.js, Next.js, HTML5, CSS3, Tailwind CSS
+  Backend: Node.js, Express.js, FastAPI, Gin, Chi, REST APIs, Clean Architecture
+  Databases: PostgreSQL, MongoDB, Redis, SQLite
+  Core Computer Science: Data Structures, Algorithms, Object-Oriented Programming, Problem Solving
+  Generative AI: LangChain, LangGraph, AI Agents, Multi-Agent Systems, RAG, Prompt Engineering, Tool Calling
+  LLMs: OpenAI API, Azure AI, Gemini API, Groq API, Function Calling, Vector Embeddings
+  Machine Learning: Scikit-Learn, Linear Regression, Classification, TF-IDF, Model Evaluation
+  Vector Databases: Qdrant, Semantic Search, Reranking, Document Chunking
+  Messaging: RabbitMQ
+  Cloud & DevOps: Git, GitHub, GitHub Actions, CI/CD, Prometheus, Grafana, Docker
+  Tools: Postman, Bruno

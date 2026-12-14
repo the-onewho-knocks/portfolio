@@ -25,7 +25,7 @@ export function mountTerminal(win){
     about:()=>`Hardik Borse — backend &amp; AI systems engineer based in Pune, building distributed systems in Go and Python.`,
     projects:()=>{ toggleApp('projects', true); return `Opening Projects…`; },
     skills:()=>{ toggleApp('skills', true); return `Opening Skills…`; },
-    resume:()=>{ toggleApp('resume', true); return `Opening Resume…`; },
+    resume:()=>{ toggleApp('portfolio-resume', true); return `Opening Resume…`; },
     sysmon:()=>{ toggleApp('sysmon', true); return `Opening System Monitor…`; },
     fastfetch:()=>fastfetchHTML(true),
     neofetch:()=>fastfetchHTML(true),

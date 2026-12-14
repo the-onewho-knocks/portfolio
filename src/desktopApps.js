@@ -38,25 +38,49 @@ export function mountBrowser(win) {
   });
 }
 
+const clockViews = [
+  ['time', 'Time', '<circle cx="12" cy="12" r="9"/><path d="M12 6v6h5"/>'],
+  ['timers', 'Timers', '<circle cx="12" cy="12" r="7"/><path d="M3 6l4-4m10 0 4 4M10 9l5 3-5 3z"/>'],
+  ['stopwatch', 'Stopwatch', '<circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 3V2m6 5 2-2m-8 4v4l3 2"/>'],
+  ['alarms', 'Alarms', '<path d="M18 8a6 6 0 0 0-12 0c0 5 0 6-2 8h16c-2-2-2-3-2-8m-8 11a2 2 0 0 0 4 0"/>'],
+  ['settings', 'Settings', '<path d="M3 6h18M3 17h18"/><circle cx="13" cy="6" r="2" fill="currentColor"/><circle cx="7" cy="17" r="2" fill="currentColor"/>']
+];
+
+const clockLocations = [
+  ['America/Los_Angeles', 'San Francisco'],
+  ['Europe/London', 'London'],
+  ['Asia/Tokyo', 'Tokyo']
+];
+
 export function clockWindowHTML() {
   return `<div class="plasma-app clock-app">
     <nav class="plasma-nav" aria-label="Clock views">
-      ${[['time','Time'], ['timers','Timers'], ['stopwatch','Stopwatch'], ['alarms','Alarms']].map(([id, label]) =>
-        `<button class="plasma-nav-button" data-clock="${id}" aria-pressed="${id === 'time'}">${label}</button>`).join('')}
+      ${clockViews.map(([id, label, icon]) => `<button type="button" class="plasma-nav-button" data-clock="${id}" aria-pressed="${id === 'time'}">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
+        <span>${label}</span>
+      </button>`).join('')}
     </nav>
-    <div class="plasma-main">
-      <h2 class="app-heading">Time</h2>
+    <div class="clock-main">
+      <header class="clock-toolbar">
+        <h2>Time</h2>
+        <button type="button" class="clock-add" aria-label="Add location" aria-expanded="false"><span aria-hidden="true">＋</span> Add</button>
+      </header>
       <section data-clock-view="time" class="clock-time-view">
-        <div class="analog-clock" aria-hidden="true">
-          ${Array.from({length:60}, (_, index) => `<i class="${index % 5 === 0 ? 'major' : ''}" style="--angle:${index * 6}deg"></i>`).join('')}
-          <span class="clock-twelve">12</span><i class="clock-hand hour"></i><i class="clock-hand minute"></i><i class="clock-hand second"></i>
+        <img class="clock-globe" src="assets/clock/globe.svg" alt="">
+        <div class="clock-header-row">
+          <div class="analog-clock" aria-hidden="true">
+            ${Array.from({length:60}, (_, index) => `<i class="clock-tick ${index % 15 === 0 ? 'quarter' : index % 5 === 0 ? 'major' : ''}" style="--angle:${index * 6}deg"></i>`).join('')}
+            <span class="clock-twelve">12</span>
+            <span class="clock-face-label">Community<br>Design</span>
+            <i class="clock-hand hour"></i><i class="clock-hand minute"></i><i class="clock-hand second"></i><i class="clock-pivot"></i>
+          </div>
+          <div class="clock-digital"><time class="clock-readout"></time><div>India Standard Time</div></div>
         </div>
-        <div><time class="clock-readout"></time><div>India Standard Time</div></div>
-        <div class="clock-zones">
-          <span data-zone="America/Los_Angeles">San Francisco <time></time></span>
-          <span data-zone="Europe/London">London <time></time></span>
-          <span data-zone="Asia/Tokyo">Tokyo <time></time></span>
-        </div>
+        <form class="clock-location-picker" hidden>
+          <label>Location <select>${clockLocations.map(([zone, label]) => `<option value="${zone}">${label}</option>`).join('')}</select></label>
+          <button class="app-button" type="submit">Add location</button>
+        </form>
+        <ul class="clock-zones" aria-label="Added locations"></ul>
       </section>
       <section data-clock-view="timers" class="clock-tool" hidden>
         <output class="clock-readout">00:00</output>
@@ -72,6 +96,10 @@ export function clockWindowHTML() {
           <button class="app-button" type="submit">Set alarm</button><button class="app-button" type="reset">Cancel</button></form>
         <p role="status"></p>
       </section>
+      <section data-clock-view="settings" class="clock-tool clock-settings" hidden>
+        <label><input type="checkbox" data-clock-24hour checked> Use 24-hour time</label>
+        <label><input type="checkbox" data-clock-seconds> Show seconds on the digital clock</label>
+      </section>
     </div>
   </div>`;
 }
@@ -79,13 +107,19 @@ export function clockWindowHTML() {
 export function mountClock(win) {
   const views = [...win.querySelectorAll('[data-clock-view]')];
   const [time, timers, stopwatch, alarms] = views;
-  const zones = [...time.querySelectorAll('[data-zone]')];
+  const zones = time.querySelector('.clock-zones');
+  const add = win.querySelector('.clock-add');
+  const picker = win.querySelector('.clock-location-picker');
+  const locationSelect = picker.querySelector('select');
+  const hour24 = win.querySelector('[data-clock-24hour]');
+  const showSeconds = win.querySelector('[data-clock-seconds]');
   const clockButtons = [...win.querySelectorAll('[data-clock]')];
   const timerForm = timers.querySelector('form');
   const alarmForm = alarms.querySelector('form');
   const watchButton = stopwatch.querySelector('[data-stopwatch]');
-  const readTime = (now, timeZone, showSeconds = false) => now.toLocaleTimeString('en-GB', {
-    timeZone, hour:'2-digit', minute:'2-digit', ...(showSeconds ? {second:'2-digit'} : {})
+  const readTime = (now, timeZone, seconds = false, twentyFour = hour24.checked) => now.toLocaleTimeString(twentyFour ? 'en-GB' : 'en-US', {
+    timeZone, hour:'2-digit', minute:'2-digit', hourCycle:twentyFour ? 'h23' : 'h12',
+    ...(seconds ? {second:'2-digit'} : {})
   });
   const formatElapsed = seconds => [Math.floor(seconds / 60), seconds % 60]
     .map(number => String(number).padStart(2, '0')).join(':');
@@ -96,12 +130,12 @@ export function mountClock(win) {
 
   function tick() {
     const now = new Date();
-    const [hour, minute, second] = readTime(now, 'Asia/Kolkata', true).split(':').map(Number);
-    time.querySelector('.clock-readout').textContent = readTime(now, 'Asia/Kolkata');
+    const [hour, minute, second] = readTime(now, 'Asia/Kolkata', true, true).split(':').map(Number);
+    time.querySelector('.clock-readout').textContent = readTime(now, 'Asia/Kolkata', showSeconds.checked);
     time.querySelector('.hour').style.rotate = `${hour * 30 + minute / 2}deg`;
     time.querySelector('.minute').style.rotate = `${minute * 6 + second / 10}deg`;
     time.querySelector('.second').style.rotate = `${second * 6}deg`;
-    zones.forEach(zone => { zone.querySelector('time').textContent = readTime(now, zone.dataset.zone); });
+    zones.querySelectorAll('time').forEach(zone => { zone.textContent = readTime(now, zone.dataset.zone, showSeconds.checked); });
     timers.querySelector('output').textContent = formatElapsed(Math.max(0, Math.ceil((timerEnd - now) / 1000)));
     stopwatch.querySelector('output').textContent = formatElapsed(Math.floor((watchElapsed + (watchStart ? now - watchStart : 0)) / 1000));
     if (timerEnd && now >= timerEnd) {
@@ -117,8 +151,49 @@ export function mountClock(win) {
   clockButtons.forEach(button => button.addEventListener('click', () => {
     clockButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     views.forEach(view => { view.hidden = view.dataset.clockView !== button.dataset.clock; });
-    win.querySelector('.app-heading').textContent = button.textContent;
+    const title = button.querySelector('span').textContent;
+    win.querySelector('.clock-toolbar h2').textContent = title;
+    win.querySelector('.ttitle').textContent = `${title} — Clock`;
+    add.hidden = button.dataset.clock !== 'time';
   }));
+  function showPicker(visible) {
+    picker.hidden = !visible;
+    add.setAttribute('aria-expanded', String(visible));
+    if (visible) locationSelect.focus();
+  }
+  add.addEventListener('click', () => showPicker(picker.hidden));
+  picker.addEventListener('submit', event => {
+    event.preventDefault();
+    const option = locationSelect.selectedOptions[0];
+    if (zones.querySelector(`[data-zone="${option.value}"]`)) return;
+    showPicker(false);
+    add.focus();
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = option.textContent;
+    const display = document.createElement('time');
+    display.dataset.zone = option.value;
+    const remove = document.createElement('button');
+    remove.className = 'app-button';
+    remove.type = 'button';
+    remove.textContent = 'Remove';
+    remove.setAttribute('aria-label', `Remove ${option.textContent}`);
+    remove.addEventListener('click', () => {
+      option.disabled = false;
+      add.disabled = false;
+      row.remove();
+      add.focus();
+    });
+    row.append(label, display, remove);
+    zones.append(row);
+    option.disabled = true;
+    const next = [...locationSelect.options].find(item => !item.disabled);
+    add.disabled = !next;
+    if (next) locationSelect.value = next.value;
+    tick();
+  });
+  hour24.addEventListener('change', tick);
+  showSeconds.addEventListener('change', tick);
   timerForm.addEventListener('submit', event => {
     event.preventDefault();
     timerEnd = Date.now() + timerForm.querySelector('input').valueAsNumber * 60_000;

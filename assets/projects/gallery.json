@@ -1,0 +1,10 @@
+{
+  "PipelineForge": [
+    {"id":"pipelineforge-dashboard","project":"PipelineForge","name":"Grafana dashboard","src":"assets/projects/pipelineforge-dashboard.webp"},
+    {"id":"pipelineforge-metrics","project":"PipelineForge","name":"Pipeline metrics","src":"assets/projects/pipelineforge-metrics.webp"},
+    {"id":"pipelineforge-alerts","project":"PipelineForge","name":"Alert rules","src":"assets/projects/pipelineforge-alerts.webp"}
+  ],
+  "no-as-a-service-in-go": [
+    {"id":"naas-screenshot","project":"no-as-a-service-in-go","name":"No-as-a-Service screenshot","src":"assets/projects/naas-screenshot.webp"}
+  ]
+}

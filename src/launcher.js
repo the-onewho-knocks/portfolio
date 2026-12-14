@@ -38,6 +38,7 @@ const APP_CATEGORIES = {
   "clock":    ["all", "recent", "utilities"],
   "about":    ["all", "office", "utilities"],
   "resume":   ["all", "office"],
+  "portfolio-resume": ["all", "office"],
   "skills":   ["all", "edu", "dev"],
   "opensource":["all", "dev"],
   "sysmon":   ["all", "system", "utilities"],
@@ -174,7 +175,7 @@ dashInput?.addEventListener('keydown', event => {
 });
 
 dashOverlay?.addEventListener('click', e=>{
-  if(e.target === dashOverlay) closeDashboard();
+  if (!e.target.closest('button, input, a, label, select, textarea')) closeDashboard();
 });
 
 document.addEventListener('keydown', e=>{

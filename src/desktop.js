@@ -1,7 +1,10 @@
+import { APPS } from './apps.js';
+import { iconInstance } from './icons.js';
 import { WIDGETS, isOn, toggleWidget } from './widgets.js';
 import { notify } from './notifications.js';
 import { desktop, toggleApp, openWins } from './windowManager.js';
 import { toggleDashboard } from './launcher.js';
+import { mountWifiPanel } from './wifi.js';
 
 /* =========================================================
    TOP STATUS BAR (Matches Screenshot 1 & 3)
@@ -23,11 +26,12 @@ export function wireTopBar(){
   const topPowerBtn = document.getElementById('topPowerBtn');
   const volPop = document.getElementById('volPop');
   const netPop = document.getElementById('netPop');
+  const setWifiOpen = mountWifiPanel(netPop, topNetBtn, () => toggleApp('settings', true));
 
   // Audio Popover
   topAudioBtn?.addEventListener('click', e=>{
     e.stopPropagation();
-    netPop?.classList.remove('open');
+    setWifiOpen(false);
     volPop?.classList.toggle('open');
   });
 
@@ -35,12 +39,13 @@ export function wireTopBar(){
   topNetBtn?.addEventListener('click', e=>{
     e.stopPropagation();
     volPop?.classList.remove('open');
-    netPop?.classList.toggle('open');
+    setWifiOpen(!netPop.classList.contains('open'));
   });
 
   // Search Button -> Open Application Dashboard
   topSearchBtn?.addEventListener('click', e=>{
     e.stopPropagation();
+    setWifiOpen(false);
     toggleDashboard();
   });
 
@@ -99,7 +104,7 @@ export function wireTopBar(){
   // Close popups on outer click
   document.addEventListener('click', ()=>{
     volPop?.classList.remove('open');
-    netPop?.classList.remove('open');
+    setWifiOpen(false);
   });
 }
 
@@ -202,6 +207,17 @@ export function startDesktop(){
   if(desktopStarted) return;
   desktopStarted = true;
   wireTopBar();
+
+  const shortcuts = document.getElementById('icons');
+  for (const id of ['projects', 'portfolio-resume']) {
+    const app = APPS.find(item => item.id === id);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dicon';
+    button.innerHTML = `${iconInstance(app.icon)}<span>${app.title}</span>`;
+    button.addEventListener('click', () => toggleApp(id, true));
+    shortcuts.append(button);
+  }
 }
 
 // Global hotkeys

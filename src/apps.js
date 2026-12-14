@@ -1,9 +1,11 @@
+import { resumePortfolioHTML, mountResumePortfolio } from './resumePortfolio.js';
 import { sysmonWindowHTML, mountSysmon } from './sysmon.js';
 import { REPOS, SKILLS, RESUME } from '../data.js';
 import { BREEZE, GLYPHS, ICONS, iconInstance } from './icons.js';
 import { notify } from './notifications.js';
 import { mountTerminal, termWindowHTML } from './terminal.js';
 import { desktop, toggleApp } from './windowManager.js';
+import { projectsIcon, portfolioProjectsHTML, mountPortfolioProjects } from './projects.js';
 import {
   browserWindowHTML, mountBrowser, clockWindowHTML, mountClock,
   captureWindowHTML, mountCapture, lmStudioWindowHTML
@@ -866,18 +868,19 @@ export function mountSettings(win) {
    ========================================================= */
 export const APPS = [
   {id:"dolphin",   title:"Dolphin",         winTitle:"backend — Dolphin",                 icon:BREEZE.dolphin,   w:920, h:580, html:projectsWindowHTML, onMount:mountProjects},
-  {id:"projects",  title:"Projects",        winTitle:"backend — Dolphin",                 icon:BREEZE.projects,  w:920, h:580, html:projectsWindowHTML, onMount:mountProjects, nodesk:true},
+  {id:"projects", title:"Projects", icon:projectsIcon, w:1060, h:700, html:portfolioProjectsHTML, onMount:mountPortfolioProjects},
   {id:"terminal",  title:"kitty",           winTitle:"hardik@fedora: ~ — kitty",          icon:BREEZE.kitty,     w:760, h:540, html:termWindowHTML, onMount:mountTerminal},
   {id:"konsole",   title:"Konsole",         winTitle:"hardik@fedora: ~ — Konsole",        icon:BREEZE.terminal,  w:760, h:540, html:termWindowHTML, onMount:mountTerminal, nodesk:true},
   {id:"vscode",    title:"VS Code",         winTitle:"backend [WSL: Fedora] — VS Code",   icon:BREEZE.vscode,    w:960, h:620, html:vscodeWindowHTML, onMount:mountVSCode},
   {id:"pgadmin",   title:"pgAdmin 4",       winTitle:"pgAdmin 4 — PostgreSQL 16",         icon:BREEZE.pgadmin,   w:940, h:600, html:pgadminWindowHTML, onMount:mountPgAdmin},
-  {id:"clock",     title:"Clock",           winTitle:"Clock",                icon:BREEZE.clock,     w:620, h:440, html:clockWindowHTML, onMount:mountClock},
+  {id:"clock",     title:"Clock",           winTitle:"Time — Clock",         icon:BREEZE.clock,     w:552, h:536, html:clockWindowHTML, onMount:mountClock},
   {id:"discover",  title:"Discover",        winTitle:"Software Center — Discover",        icon:BREEZE.discover,  w:780, h:540, html:discoverWindowHTML, onMount:mountDiscover},
   {id:"falkon",    title:"Falkon",          winTitle:"Falkon Web Browser",                icon:BREEZE.falkon,    w:880, h:580, html:browserWindowHTML, onMount:mountBrowser},
   {id:"firefox",   title:"Firefox",         winTitle:"Firefox Browser",                   icon:BREEZE.firefox,   w:880, h:580, html:browserWindowHTML, onMount:mountBrowser, nodesk:true},
   {id:"settings",  title:"System Settings", winTitle:"System Settings",      icon:BREEZE.settings,  w:830, h:520, html:settingsWindowHTML, onMount:mountSettings},
   {id:"about",     title:"About Me",        winTitle:"about.md — Kate",                   icon:BREEZE.about,     w:660, h:520, html:aboutWindowHTML, onMount:mountKate},
-  {id:"resume",    title:"Resume",          winTitle:"resume.pdf — Okular",               icon:BREEZE.resume,    w:760, h:620, html:resumeWindowHTML, onMount:mountResume},
+  {id:"portfolio-resume", title:"Resume", icon:'<img src="assets/resume/icon.png" width="48" height="48" alt="">', w:1140, h:710, html:resumePortfolioHTML, onMount:mountResumePortfolio},
+  {id:"resume",    title:"Okular",          winTitle:"resume.pdf — Okular",               icon:BREEZE.resume,    w:760, h:620, html:resumeWindowHTML, onMount:mountResume},
   {id:"skills",    title:"Skills",          winTitle:"Technical Skills",                  icon:BREEZE.skills,    w:560, h:540, html:skillsWindowHTML},
   {id:"opensource",title:"Open Source",     winTitle:"Open Source Contributions",         icon:BREEZE.opensource,w:600, h:520, html:openSourceWindowHTML},
   {id:"sysmon",    title:"System Monitor",  winTitle:"System Monitor",                    icon:BREEZE.sysmon,    w:940, h:640, html:sysmonWindowHTML, onMount:mountSysmon},
