@@ -1,4 +1,5 @@
 // Start the intro independently of the desktop module graph.
+const introTimeScale = 1.6;
 (async function boot() {
   const intro = document.getElementById('intro');
   const status = document.getElementById('bootStatus');
@@ -8,7 +9,7 @@
 
   const animation = new Promise(resolve => {
     skip.addEventListener('click', resolve, {once:true});
-    const timeout = setTimeout(resolve, 8000);
+    const timeout = setTimeout(resolve, 8000 * introTimeScale);
     try {
       animateIntro(intro, () => {
         clearTimeout(timeout);
@@ -64,7 +65,7 @@ function animateIntro(intro, finish) {
   const y = crop(dy, scene.offsetHeight, innerHeight);
   const zoom = Math.max(innerWidth / screen.offsetWidth, innerHeight / screen.offsetHeight) * 1.08;
   const play = (el, keyframes, delay, duration, easing = 'linear') =>
-    el.animate(keyframes, {delay, duration, easing, fill:'both'});
+    el.animate(keyframes, {delay: delay * introTimeScale, duration: duration * introTimeScale, easing, fill:'both'});
 
   play(scene, [{opacity:0}, {opacity:1}], 0, 1050, 'ease-out');
   play(scene, [{transform:`translate(${x}px,${y}px) scale(${fit})`},
