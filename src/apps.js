@@ -790,12 +790,13 @@ export function contactWindowHTML(){
 }
 
 export const WALLS = [
+  { id: 'world', n: 'The World Is Yours', bg: 'url("assets/world-is-yours.png") center center/cover no-repeat' },
   { id: 'twilight', n: 'Japanese Twilight (Fedora)', bg: 'url("assets/wallpaper-02.png") center center/cover no-repeat' },
   { id: 'fedora', n: 'Fedora Blue', bg: 'radial-gradient(900px 600px at 80% 10%,rgba(90,160,255,.35),transparent 60%),linear-gradient(160deg,#0b1a33,#16396a 55%,#2a6fb0)' },
   { id: 'midnight', n: 'Midnight Purple', bg: 'radial-gradient(900px 600px at 20% 0%,rgba(139,124,246,.35),transparent 60%),linear-gradient(160deg,#07070f,#15102e 60%,#2a1b55)' },
   { id: 'ember', n: 'Ember Dark', bg: 'linear-gradient(160deg,#1a0b14,#4a1530 55%,#c2410c)' }
 ];
-export let wallCur = 'twilight';
+export let wallCur = 'world';
 
 export function settingsWindowHTML(){
   return `<div class="plasma-app settings-app">
@@ -880,6 +881,23 @@ export const APPS = [
   {id:"settings",  title:"System Settings", winTitle:"System Settings",      icon:BREEZE.settings,  w:830, h:520, html:settingsWindowHTML, onMount:mountSettings},
   {id:"about",     title:"About Me",        winTitle:"about.md — Kate",                   icon:BREEZE.about,     w:660, h:520, html:aboutWindowHTML, onMount:mountKate},
   {id:"portfolio-resume", title:"Resume", icon:'<img src="assets/resume/icon.png" width="48" height="48" alt="">', w:1140, h:710, html:resumePortfolioHTML, onMount:mountResumePortfolio},
+  {
+    id:"profile", title:"Profile", w:1000, h:740,
+    icon:'<svg viewBox="30 4 110 110" width="48" height="48" aria-hidden="true" style="overflow:hidden;border-radius:22%"><image href="assets/profile-icon.png" width="165" height="176"/></svg>',
+    html:()=>'<div class="profile-app" style="height:100%;container:profile-window / size"></div>',
+    onMount(win) {
+      let disposed = false;
+      let cleanup;
+      import('./profile.js?v=native2').then(({mountProfile}) => {
+        if (!disposed) cleanup = mountProfile(win);
+      }).catch(error => {
+        console.error('Profile failed to load', error);
+        if (!disposed) win.querySelector('.profile-app').innerHTML =
+          '<a href="profile/" target="_blank" rel="noopener">Open Profile in a new tab</a>';
+      });
+      return () => { disposed = true; cleanup?.(); };
+    }
+  },
   {id:"resume",    title:"Okular",          winTitle:"resume.pdf — Okular",               icon:BREEZE.resume,    w:760, h:620, html:resumeWindowHTML, onMount:mountResume},
   {id:"skills",    title:"Skills",          winTitle:"Technical Skills",                  icon:BREEZE.skills,    w:560, h:540, html:skillsWindowHTML},
   {id:"opensource",title:"Open Source",     winTitle:"Open Source Contributions",         icon:BREEZE.opensource,w:600, h:520, html:openSourceWindowHTML},

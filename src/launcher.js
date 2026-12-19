@@ -39,6 +39,7 @@ const APP_CATEGORIES = {
   "about":    ["all", "office", "utilities"],
   "resume":   ["all", "office"],
   "portfolio-resume": ["all", "office"],
+  "profile": ["all", "office"],
   "skills":   ["all", "edu", "dev"],
   "opensource":["all", "dev"],
   "sysmon":   ["all", "system", "utilities"],

@@ -209,7 +209,7 @@ export function startDesktop(){
   wireTopBar();
 
   const shortcuts = document.getElementById('icons');
-  for (const id of ['projects', 'portfolio-resume']) {
+  for (const id of ['projects', 'portfolio-resume', 'profile']) {
     const app = APPS.find(item => item.id === id);
     const button = document.createElement('button');
     button.type = 'button';

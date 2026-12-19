@@ -40,7 +40,7 @@
   #desktop{
     position:fixed;
     inset:0;
-    background: #292d49 url("assets/wallpaper-02.png") center / cover no-repeat;
+    background: #031437 url("assets/world-is-yours.png") center / cover no-repeat;
     overflow:hidden;
   }
   .peaks{display:none;}
@@ -419,18 +419,18 @@
 
   /* ---------- Intro scene ---------- */
   #intro{position:fixed;inset:0;z-index:6000;background:#191332;overflow:hidden;}
-  #scene{position:absolute;left:50%;top:50%;width:740px;height:592px;margin:-296px 0 0 -370px;}
-  #deskImg{position:absolute;inset:0;width:100%;height:100%;display:block;}
-  #monScreen{position:absolute;left:156px;top:117px;width:428px;height:136px;background:#05070d;overflow:hidden;box-shadow:0 0 0 rgba(150,120,255,0);}
-  .osInner{position:absolute;left:0;top:0;width:1300px;height:413px;transform-origin:0 0;transform:scale(0.32923);}
+  #scene{position:absolute;left:50%;top:50%;width:1200px;height:600px;margin:-300px 0 0 -600px;}
+  #deskImg{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;}
+  #monScreen{position:absolute;left:708px;top:264px;width:330px;height:174px;background:#080916;overflow:hidden;}
+  .osInner{position:absolute;inset:0;width:825px;height:435px;transform-origin:0 0;transform:scale(.4);}
   .osSplash{position:absolute;inset:0;opacity:0;}
   .osLogo{position:absolute;left:50%;top:40%;width:150px;height:150px;margin:-75px 0 0 -75px;}
   .osLogo svg{position:absolute;inset:0;width:100%;height:100%;}
   .osLogo .fill{clip-path:inset(100% 0 0 0);}
   .osBar{position:absolute;left:50%;top:72%;width:380px;margin-left:-190px;height:4px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;}
   .osBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3daee9,#8b7cf6);}
-  .osLog{position:absolute;top:0;bottom:0;left:27%;right:27%;padding:30px 0;opacity:0;font-family:var(--font-mono);font-size:15px;line-height:1.55;color:#d6d9de;overflow:hidden;}
-  .osLog p{margin:0;opacity:0;white-space:pre;}
+  .osLog{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0;font-family:var(--font-mono);line-height:1.55;color:#d6d9de;}
+  .osLog p{margin:0;opacity:0;white-space:pre-wrap;}
   .osLog b{color:#27ae60;font-weight:500;}
   #skipIntro{position:absolute;right:18px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#dfe3ea;font-family:var(--font-ui);font-size:12px;padding:7px 14px;border-radius:18px;cursor:pointer;}
   #skipIntro:hover{background:rgba(255,255,255,.16);}
@@ -647,8 +647,8 @@
 @media (prefers-reduced-motion:reduce){#lock,.lk-bg{transition:none}.lk-hint{animation:none}}
 
 /* ---- Official Fedora logo (traced from the real artwork) ---- */
-.osLogo svg:first-child{filter:grayscale(1) brightness(.38)}
 #launcher-btn svg{width:24px;height:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.osLogo svg:first-child{filter:grayscale(1) brightness(.38)}
 
 /* ---- fastfetch (boxed sections, like the real thing) ---- */
 .neowrap{gap:30px 36px;align-items:flex-start}
@@ -834,6 +834,19 @@ svg{overflow:hidden}
     #222a47 47%, #39426c 57%, #252d4c 65%, #333f66 77%, #252d4c);
   z-index: 999;
   user-select: none;
+}
+
+/* Keep the dock measurable for window snapping while Projects fills its space. */
+body:has(.win[data-id="projects"].maximized.focused:not([inert])) #dock {
+  visibility: hidden;
+  transform: translateY(100%);
+}
+.win[data-id="projects"].maximized.focused:not([inert]) {
+  bottom: 0;
+  height: auto !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #dock { transition: transform 180ms ease-out, visibility 180ms; }
 }
 
 .dock-item {

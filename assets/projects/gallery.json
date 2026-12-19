@@ -1,10 +1,142 @@
 {
   "PipelineForge": [
-    {"id":"pipelineforge-dashboard","project":"PipelineForge","name":"Grafana dashboard","src":"assets/projects/pipelineforge-dashboard.webp"},
-    {"id":"pipelineforge-metrics","project":"PipelineForge","name":"Pipeline metrics","src":"assets/projects/pipelineforge-metrics.webp"},
-    {"id":"pipelineforge-alerts","project":"PipelineForge","name":"Alert rules","src":"assets/projects/pipelineforge-alerts.webp"}
+    {
+      "id": "pipelineforge-dashboard",
+      "project": "PipelineForge",
+      "name": "Grafana dashboard",
+      "src": "assets/projects/pipelineforge-dashboard.webp"
+    },
+    {
+      "id": "pipelineforge-metrics",
+      "project": "PipelineForge",
+      "name": "Pipeline metrics",
+      "src": "assets/projects/pipelineforge-metrics.webp"
+    },
+    {
+      "id": "pipelineforge-alerts",
+      "project": "PipelineForge",
+      "name": "Alert rules",
+      "src": "assets/projects/pipelineforge-alerts.webp"
+    }
   ],
   "no-as-a-service-in-go": [
-    {"id":"naas-screenshot","project":"no-as-a-service-in-go","name":"No-as-a-Service screenshot","src":"assets/projects/naas-screenshot.webp"}
+    {
+      "id": "naas-screenshot",
+      "project": "no-as-a-service-in-go",
+      "name": "No-as-a-Service screenshot",
+      "src": "assets/projects/naas-screenshot.webp"
+    },
+    {
+      "id": "no-0",
+      "project": "no-as-a-service-in-go",
+      "name": "Example JSON response",
+      "src": "assets/projects/no-0.webp"
+    },
+    {
+      "id": "no-2",
+      "project": "no-as-a-service-in-go",
+      "name": "Example plain-text output",
+      "src": "assets/projects/no-2.webp"
+    }
+  ],
+  "HexaFinance": [
+    {
+      "id": "hexa-markets",
+      "project": "HexaFinance",
+      "name": "Market overview and watchlist",
+      "src": "assets/projects/hexa-markets.png"
+    },
+    {
+      "id": "hexa-heatmap",
+      "project": "HexaFinance",
+      "name": "Market heatmap",
+      "src": "assets/projects/hexa-heatmap.png"
+    },
+    {
+      "id": "hexa-history",
+      "project": "HexaFinance",
+      "name": "PLTR price history",
+      "src": "assets/projects/hexa-history.png"
+    }
+  ],
+  "grid-wars": [
+    {
+      "id": "grid-board",
+      "project": "grid-wars",
+      "name": "Territory map · sample match",
+      "src": "assets/projects/grid-board.webp"
+    },
+    {
+      "id": "grid-start",
+      "project": "grid-wars",
+      "name": "Player registration",
+      "src": "assets/projects/grid-start.webp"
+    },
+    {
+      "id": "grid-end",
+      "project": "grid-wars",
+      "name": "Final standings · sample match",
+      "src": "assets/projects/grid-end.webp"
+    }
+  ],
+  "finance-sentiment-analysis": [
+    {
+      "id": "finance-positive",
+      "project": "finance-sentiment-analysis",
+      "name": "Positive · sample data",
+      "src": "assets/projects/finance-positive.webp"
+    },
+    {
+      "id": "finance-neutral",
+      "project": "finance-sentiment-analysis",
+      "name": "Neutral · sample data",
+      "src": "assets/projects/finance-neutral.webp"
+    },
+    {
+      "id": "finance-negative",
+      "project": "finance-sentiment-analysis",
+      "name": "Negative · sample data",
+      "src": "assets/projects/finance-negative.webp"
+    }
+  ],
+  "CodeSage": [
+    {
+      "id": "sage-input",
+      "project": "CodeSage",
+      "name": "Example problem",
+      "src": "assets/projects/sage-input.webp"
+    },
+    {
+      "id": "sage-pattern",
+      "project": "CodeSage",
+      "name": "Pattern · sample response",
+      "src": "assets/projects/sage-pattern.webp"
+    },
+    {
+      "id": "sage-hints",
+      "project": "CodeSage",
+      "name": "Hints · sample response",
+      "src": "assets/projects/sage-hints.webp"
+    }
+  ],
+  "TaskFlow": [
+    {
+      "id": "taskflow-overview",
+      "project": "TaskFlow",
+      "name": "Workspace overview · Dark mode",
+      "src": "assets/projects/taskflow-overview.png"
+    },
+    {
+      "id": "taskflow-practice",
+      "project": "TaskFlow",
+      "name": "Coding practice · Dark mode",
+      "src": "assets/projects/taskflow-practice.png"
+    },
+    {
+      "id": "taskflow-progress",
+      "project": "TaskFlow",
+      "name": "In-progress tasks · Light mode",
+      "src": "assets/projects/taskflow-progress.png"
+    }
   ]
 }

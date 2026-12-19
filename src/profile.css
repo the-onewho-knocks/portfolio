@@ -1,0 +1,41 @@
+.profile-root {
+  height: 100%;
+  overflow: auto;
+  font-size: 16px;
+  line-height: normal;
+  user-select: text;
+}
+.profile-root .page { padding: 0; display: block; }
+.profile-root .profile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100cqh;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.profile-root .cover {
+  flex: 1 0 clamp(140px, 43cqh, 520px);
+  border-radius: 0;
+}
+.profile-root .profile__body {
+  width: min(100%, 38rem);
+  margin-inline: auto;
+  padding: 55px clamp(16px, 5cqw, 36px) clamp(18px, 5cqh, 50px);
+}
+.profile-root .bio { max-inline-size: 47ch; text-wrap: balance; }
+.profile-root .connect .cover { flex-basis: clamp(100px, 23cqh, 260px); }
+.profile-root .connect .profile__body { padding-block: 38px 18px; }
+.profile-root .theme-toggle { inset-inline: auto 16px; }
+.profile-root .feedback { position: absolute; }
+@container profile-window (max-height: 510px) and (min-width: 580px) {
+  .profile-root .profile:not(.connect) { display: grid; grid-template-columns: 40% 60%; }
+  .profile-root .profile:not(.connect) .profile__body { align-self: center; padding-block: 16px; }
+  .profile-root .connect .avatar { position: absolute; transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .profile-root .profile__body { animation: profile-in .22s ease-out; }
+  @keyframes profile-in { from { opacity: 0; transform: translateY(5px); } }
+}

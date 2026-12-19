@@ -1,0 +1,140 @@
+.projects-app.work {
+  --projects-bg: #050606;
+  --projects-panel: #111;
+  --projects-border: #444;
+  --projects-accent: white;
+  --sans: "Inter", Arial, sans-serif;
+  container: work / inline-size;
+  color: #fff;
+  font: 500 13px/1.5 "JetBrains Mono", Consolas, monospace;
+  text-align: left;
+  user-select: text;
+
+  & :is(h1,h2,h3,p,ul,figure) { margin: 0; }
+  & button:not(.project-panel *) { color: inherit; font: inherit; background: none; padding: 0; border: none; cursor: pointer; }
+  & a { color: inherit; text-decoration: none; }
+  & :focus-visible { outline: 2px solid #8acaff; outline-offset: 3px; }
+  & .work-scroll { position: relative; flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #454545 transparent; }
+  & .work-head, & .work-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  & .work-head {
+    position: sticky; top: 0; z-index: 4; height: clamp(50px,5.55cqw,76px);
+    padding: 0 2.5% 0 3.6%;
+    background: linear-gradient(#050606 10%, #050606ed 55%, transparent);
+  }
+  & [data-back] { font: 700 clamp(16px,1.65cqw,26px) var(--sans) !important; letter-spacing: -.06em; }
+  &:has(.work-list[hidden]) [data-back] { font: inherit !important; letter-spacing: 0; }
+  & [data-count] { position: absolute; left: 50%; transform: translateX(-50%); font-size: .9em; }
+  & button[data-menu] {
+    display: flex; align-items: center; gap: 10px; border-radius: 6px; padding: 9px 14px;
+    background: white; color: black; font: 500 11px var(--sans);
+  }
+  & [data-menu] i { width: 15px; height: 11px; background: linear-gradient(black,black) right top/80% 1px no-repeat,
+    linear-gradient(black,black) center/100% 1px no-repeat,linear-gradient(black,black) right bottom/65% 1px no-repeat; }
+  & .work-head nav { position: absolute; right: 2.5%; top: 95%; display: grid; background: white; color: black; padding: 8px; border-radius: 9px; box-shadow: 0 10px 35px #0008; }
+  & .work-head nav :is(button,a) { padding: 9px 14px; text-align: left; border-radius: 5px; }
+  & .work-head nav :is(button,a):hover { background: #eee; }
+  & .work-list { margin: 0 2.5% 0 3.6%; padding-bottom: 6cqw; }
+  & .work-list h1 { position: relative; border: 1px solid #888; border-radius: 6px; padding: .16em .28em .09em; font: 600 clamp(27px,3.55cqw,60px)/1 var(--sans); letter-spacing: -.04em; }
+  & .work-list h1 small { position: absolute; top: -.55em; left: .6em; font: 400 .4em/1 Consolas,monospace; background: var(--projects-bg); padding: 0 .2em; letter-spacing: 0; }
+  & .work-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5cqw 2.1cqw; margin-top: 4.25cqw; }
+  & .work-item { min-width: 0; }
+  & .work-case > .work-row { flex-wrap: wrap; }
+  & .case-links { display: flex; gap: 10px; flex-wrap: wrap; }
+  & .work-cover, & [data-hero] { display: block; width: 100%; aspect-ratio: 1672 / 941; overflow: hidden; position: relative; }
+  & .work-cover img, & [data-hero] img { width: 100%; height: 100%; object-fit: cover; display: block; object-position: center; }
+  & .work-cover > * { transition: transform .45s ease; }
+  & .work-cover:hover > * { transform: scale(1.008); }
+  & .work-item .work-row { margin: 1.55cqw 0 1.2cqw; }
+  & .work-item h2, & .work-case h1 { font: 500 clamp(21px,2.65cqw,48px)/1.1 var(--sans); letter-spacing: -.065em; overflow-wrap: anywhere; }
+  & .work-item h3 { font-size: 1em; font-weight: 500; }
+  & .work-item small { display: block; margin: .5em 0 1.45em; font-size: .9em; }
+  & .work-item p { max-width: 53ch; font-size: .93em; }
+  & .work-row .work-ticket {
+    display: inline-flex; position: relative; gap: 4px; flex: none; align-items: center; color: black;
+    font: 500 clamp(12px,1.26cqw,20px)/1 var(--sans); letter-spacing: -.04em; white-space: nowrap;
+  }
+  & .work-ticket :is(i,span) { display: grid; place-items: center; background: white; border-radius: .5em; height: 2.55em; }
+  & .work-ticket span { padding: 0 1.15em; }
+  & .work-ticket i { width: 2.55em; }
+  & .work-ticket i::after { content: ""; position: absolute; left: 2.4em; width: .8em; height: 1em; background: white; }
+  & .work-ticket svg { transition: transform .4s; }
+  & .work-ticket:hover svg { transform: rotate(90deg); }
+  & .work-row [data-switch] { font-size: clamp(12px,1.6cqw,24px); }
+  & [data-switch] b { width: 1.1em; height: 1.1em; background: conic-gradient(#111 0 0); mask: repeating-linear-gradient(90deg,#000 0 44%,transparent 44% 56%,#000 56% 100%) intersect,linear-gradient(#000 44%,transparent 44% 56%,#000 56%); }
+  & .index-view { grid-template-columns: 1fr; gap: 0; }
+  & .index-view .work-item { display: grid; grid-template-columns: 25% 1fr; gap: 6px 3cqw; padding: 2cqw 0; border-top: 1px solid #444; align-items: center; }
+  & .index-view .work-cover { grid-row: 1/4; }
+  & .index-view .work-row { margin: 0; }
+  & .index-view .work-item > small { display: none; }
+
+  & .work-case { width: 76.5%; margin: .6cqw auto 6cqw; }
+  & .work-case h1 { font-size: clamp(34px,5.9cqw,100px); }
+  & [data-hero] { margin-bottom: 2cqw; }
+  & .case-gallery { margin-bottom: 2.6cqw; }
+  & .case-gallery [data-hero] { aspect-ratio: 16/9; background: #101112; margin-bottom: 12px; }
+  & .case-gallery [data-hero] img { object-fit: contain; object-position: center; }
+  & [data-pictures] { display: flex; justify-content: center; gap: 9px; }
+  & [data-pictures] button { width: min(21%, 115px); aspect-ratio: 16/9; opacity: .62; }
+  & [data-pictures] button:is(:hover,[aria-pressed="true"]) { opacity: 1; }
+  & [data-pictures] button[aria-pressed="true"] { outline: 1px solid white; outline-offset: 2px; }
+  & [data-pictures] img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  & [data-caption] { font-size: .9em; color: #c5c5c5; margin: 10px 0; text-align: center; }
+  & .case-explanation h2 { font: 500 clamp(22px, 2.7cqw, 36px)/1.2 var(--sans); letter-spacing: -.045em; }
+  & .case-stack { margin-top: 1.6em; }
+  & .case-stack h2 { font: inherit; text-transform: uppercase; letter-spacing: .1em; color: #bbb; }
+  & .case-stack ul { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin-top: 9px; list-style: none; }
+  & .case-stack li { padding: 4px 9px; border: 1px solid #383838; border-radius: 5px; background: #171818; font-size: .95em; }
+  & .case-explanation p { color: #d6d6d6; }
+  & .case-summary, & .case-explanation p { font-size: 1.12em; line-height: 1.75; max-width: 68ch; margin: 1.25em 0 2em; }
+  & .work-case details { border: 1px solid #666; border-top: 0; border-radius: 0 0 4px 4px; margin-bottom: 6px; padding: 0 1.2em .9em; }
+  & .work-case summary { display: flex; justify-content: space-between; cursor: pointer; align-items: center; list-style: none; background: var(--projects-bg); margin: 0 calc(-1.2em - 1px) 0; padding: .7em 1.2em; }
+  & .work-case summary::after { content: '+'; font-size: 1.35em; }
+  & .work-case details[open] > summary::after { content: '−'; }
+  & .work-case details:not([open]) { padding-bottom: .35em; }
+  & button.work-zoom { display: block; width: 100%; height: 100%; cursor: zoom-in; }
+  & .work-zoom img { display: block; width: 100%; }
+  & dialog { background: #080808; color: white; border: none; padding: 0; margin: auto; cursor: zoom-out; }
+  & dialog::backdrop { background: #000c; }
+  & dialog img { display: block; max-width: 94vw; max-height: 90vh; }
+  & dialog button { position: absolute; top: 8px; right: 8px; background: #111; border-radius: 50%; width: 36px; height: 36px; font-size: 24px; }
+  & .project-panel-header { flex-wrap: wrap; }
+
+  & .work-poster { container-type: inline-size; position: relative; display: grid; place-content: center; width: 100%; height: 100%; text-align: center; isolation: isolate; background: var(--paper); color: var(--print); }
+  & .work-poster strong { font: 800 11cqw/1 var(--sans); letter-spacing: -.08em; }
+  & .work-poster small { margin: 1.5cqw 0 0; text-transform: uppercase; font-size: 2.1cqw; letter-spacing: .08em; }
+  & [data-design="HexaFinance"] { --paper:#d8ff60; --print:#163a26; }
+  & [data-design="HexaFinance"]::before { content: ""; position: absolute; inset: 0; z-index:-1; background: repeating-linear-gradient(115deg,#80b943 0 1.5%,transparent 1.5% 3%); clip-path:polygon(0 65%,20% 80%,38% 67%,60% 85%,100% 33%,100% 100%,0 100%); }
+  & [data-design="grid-wars"] { --paper:#241252; --print:#ffd85b; background-image:linear-gradient(#674bc477 1px,transparent 1px),linear-gradient(90deg,#674bc477 1px,transparent 1px); background-size: 8% 15%; }
+  & [data-design="grid-wars"] strong { text-transform: uppercase; text-shadow: .45cqw .6cqw #ff4364; }
+  & [data-design="finance-sentiment-analysis"] { --paper:#ff653d; --print:#320e10; }
+  & [data-design="CodeSage"] { --paper:#a1d9ff; --print:#142562; }
+  & [data-design="no-as-a-service-in-go"] { --paper:#ffdb6a; --print:#240f00; }
+  & [data-design="PipelineForge"] { --paper:#3044dd; --print:white; }
+}
+
+@container work (min-width: 1200px) {
+  .projects-app.work .work-scroll { font-size: 1.28cqw; }
+}
+@container work (max-width: 740px) {
+  .projects-app.work .work-grid { grid-template-columns: 1fr; gap: 26px; }
+  .projects-app.work .work-case { width: 92%; }
+  .projects-app.work .work-list { margin: 0 4%; }
+  .projects-app.work .work-grid { margin-top: 28px; }
+  .projects-app.work .work-item .work-row { margin: 14px 0 10px; }
+  .projects-app.work .work-case h1 { font-size: 30px; }
+  .projects-app.work .index-view .work-item { grid-template-columns: 1fr; padding: 16px 0; }
+  .projects-app.work .index-view .work-cover { display: none; }
+}
+@container work (max-width: 465px) {
+  .projects-app.work .work-head [data-count] { position: static; transform: none; }
+  .projects-app.work .work-row { flex-wrap: wrap; }
+  .projects-app.work .work-case > .work-row { margin-top: 18px; }
+  .projects-app.work .work-list h1 { font-size: 22px; }
+  .projects-app.work .work-scroll { font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes work-enter { from { opacity: 0; transform: translateY(7px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .projects-app.work .work-cover > *, .work .work-ticket svg { transition: none; }
+}

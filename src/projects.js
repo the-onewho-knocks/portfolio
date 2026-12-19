@@ -1,36 +1,74 @@
-import { PROJECTS } from './projectData.js';
+import { PROJECTS } from './projectData.js?v=stack1';
+import { stories } from './projectStories.js?v=covers7';
 
 const profile = 'https://github.com/the-onewho-knocks';
-const galleryPath = 'assets/projects/gallery.json';
+const galleryPath = 'assets/projects/gallery.json?v=taskshots';
 const imageFormats = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'];
 
 export const projectsIcon = '<img src="assets/projects/icon.png" width="48" height="48" alt="">';
 
+const globe = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><g transform="rotate(-35 12 12)"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></g></svg>';
+const ticket = label => `<i>${globe}</i><span>${label}</span>`;
+
+function card(project, index) {
+  const story = stories[project.name];
+  return `<article class="work-item">
+    <button class="work-cover" data-open-work="${index}" aria-label="Open ${story.title}"></button>
+    <div class="work-row">
+      <h2>${story.title}</h2>
+      <button class="work-ticket" data-open-work="${index}" aria-label="View Project: ${story.title}">${ticket('View Project')}</button>
+    </div>
+    <h3>${story.type}</h3>
+    <small>Independent project</small>
+    <p>${project.description}</p>
+  </article>`;
+}
+
 export function portfolioProjectsHTML() {
-  return `<div class="projects-app">
-    <header class="projects-location" aria-label="Current project">
-      <a href="${profile}" target="_blank" rel="noopener">GitHub</a><span aria-hidden="true">›</span>
-      <span>Pinned projects</span><span aria-hidden="true">›</span><strong data-project-location></strong>
-    </header>
-    <div class="projects-layout">
-      <nav class="projects-nav" aria-label="Pinned projects">
-        <h2>Projects</h2>
-        ${PROJECTS.map(project => `<button type="button" class="project-choice" data-project="${project.name}">
-          <span class="project-choice-icon" aria-hidden="true">⌘</span>
-          <span><strong>${project.name}</strong><small>${project.stack[0]}</small></span>
-        </button>`).join('')}
-      </nav>
-      <div class="projects-main">
-        <section class="project-panel project-overview">
-          <div class="project-overview-header"><h2 data-project-title></h2>
-            <div class="project-links">
-              <a class="project-button" data-project-repo target="_blank" rel="noopener">GitHub ↗</a>
-              <a class="project-button" data-project-stars target="_blank" rel="noopener" hidden></a>
-            </div>
+  return `<div class="projects-app work">
+    <link rel="stylesheet" href="src/projects.css?v=stack1">
+    <div class="work-scroll" tabindex="-1">
+      <header class="work-head">
+        <button data-back>Hardik Borse.</button>
+        <span data-count></span>
+        <button data-menu aria-expanded="false">Menu <i></i></button>
+        <nav hidden aria-label="Projects menu">
+          <button data-list="selected">Projects</button>
+          <button data-list="all">All Projects</button>
+          <button data-manage hidden>Manage images</button>
+          <a href="${profile}" target="_blank" rel="noopener">GitHub ↗</a>
+        </nav>
+      </header>
+      <section class="work-list">
+        <div class="work-row">
+          <h1>PROJECTS</h1>
+          <button class="work-ticket" data-switch><i><b></b></i><span>View all work</span></button>
+        </div>
+        <div class="work-grid">${PROJECTS.map(card).join('')}</div>
+      </section>
+      <section class="work-case" hidden>
+        <div class="work-row">
+          <h1 data-title></h1>
+          <div class="case-links">
+            <a class="work-ticket" data-live hidden target="_blank" rel="noopener noreferrer">${ticket('Live Demo')}</a>
+            <a class="work-ticket" data-project-repo target="_blank" rel="noopener">${ticket('Visit GitHub')}</a>
           </div>
-          <p data-project-description></p>
-          <ul class="project-stack" aria-label="Technology stack"></ul>
+        </div>
+        <section class="case-stack" aria-labelledby="case-stack-title">
+          <h2 id="case-stack-title">Tech Stack</h2>
+          <ul></ul>
         </section>
+        <p class="case-summary" data-intro></p>
+        <section class="case-explanation">
+          <h2>How it works</h2>
+          <p data-explanation></p>
+        </section>
+        <section class="case-gallery" aria-label="Project screenshots">
+          <div data-hero></div>
+          <div data-pictures aria-label="Choose a screenshot"></div>
+          <p data-caption aria-live="polite"></p>
+        </section>
+        <details data-tools><summary>Manage images</summary>
         <section class="project-panel project-gallery" aria-label="Project screenshots">
           <div class="project-panel-header">
             <h3>Project images &amp; screenshots</h3>
@@ -52,16 +90,10 @@ export function portfolioProjectsHTML() {
           </div>
           <p class="project-status" role="status" data-gallery-status></p>
         </section>
-        <section class="project-panel">
-          <div class="project-panel-header">
-            <h3>README.md</h3>
-            <a class="project-source" data-project-readme target="_blank" rel="noopener">Read on GitHub ↗</a>
-          </div>
-          <p class="project-status" data-readme-status role="status"></p>
-          <article class="project-readme" aria-label="Rendered project README"></article>
-        </section>
-      </div>
+        </details>
+      </section>
     </div>
+    <dialog aria-label="Image preview"><button aria-label="Close preview">×</button><img alt=""></dialog>
   </div>`;
 }
 
@@ -100,13 +132,11 @@ function screenshotData(file, project) {
 export function mountPortfolioProjects(win) {
   const app = win.querySelector('.projects-app');
   const $ = selector => app.querySelector(selector);
-  const main = $('.projects-main');
+  const main = $('.work-scroll');
   const gallery = $('.project-gallery');
   const input = $('[data-gallery-input]');
   const status = $('[data-gallery-status]');
   const thumbs = $('[data-gallery-thumbs]');
-  const readme = $('.project-readme');
-  const readmeStatus = $('[data-readme-status]');
   const upload = $('[data-gallery-add]');
   const exportButton = $('[data-gallery-export]');
   let selected = PROJECTS[0];
@@ -114,28 +144,134 @@ export function mountPortfolioProjects(win) {
   let local = [];
   let published = [];
   let uploading = false;
-  let readmeRequest;
-  const readmes = new Map();
-
-  const screenshots = () => [...new Map([...published, ...local].map(image => [image.id, image])).values()];
+  const screenshots = () => [...new Map([...local, ...published].map(image => [image.id, image])).values()];
   const projectScreenshots = () => screenshots().filter(image => image.project === selected.name);
   const message = text => { status.textContent = text; };
 
+  let all = false;
+  let listScroll = 0;
+  let opener;
+  const menu = $('.work-head nav');
+  const detail = $('.work-case');
+  const list = $('.work-list');
+  const dialog = $('dialog');
+  const listLabel = () => all ? 'All Projects' : 'Projects';
+
+  function toggleMenu(open) {
+    menu.hidden = !open;
+    $('[data-menu]').setAttribute('aria-expanded', String(open));
+  }
+
+  function showList(mode) {
+    toggleMenu(false);
+    if (mode) all = mode === 'all';
+    detail.hidden = true;
+    list.hidden = false;
+    $('[data-manage]').hidden = true;
+    $('[data-back]').textContent = 'Hardik Borse.';
+    $('[data-count]').textContent = '';
+    $('.work-list h1').innerHTML = all ? '<small>ALL</small>PROJECTS' : 'PROJECTS';
+    $('[data-switch] span').textContent = all ? 'Projects' : 'View all work';
+    $('.work-grid').classList.toggle('index-view', all);
+    main.scrollTop = mode ? 0 : listScroll;
+    (mode ? $('[data-switch]') : opener || main).focus({preventScroll:true});
+  }
+
+  function selectProject(index) {
+    toggleMenu(false);
+    if (!list.hidden) {
+      listScroll = main.scrollTop;
+      opener = document.activeElement;
+    }
+    selected = PROJECTS[index];
+    const story = stories[selected.name];
+    currentImage = 0;
+    list.hidden = true;
+    detail.hidden = false;
+    $('[data-manage]').hidden = false;
+    $('[data-back]').textContent = '← ' + listLabel();
+    $('[data-count]').textContent = (index + 1) + '/' + PROJECTS.length;
+    $('[data-title]').textContent = story.title;
+    $('.case-stack ul').replaceChildren(...selected.stack.map(technology => {
+      const item = document.createElement('li');
+      item.textContent = technology;
+      return item;
+    }));
+    $('[data-intro]').textContent = story.intro;
+    $('[data-explanation]').textContent = story.explanation;
+    const repo = profile + '/' + selected.name;
+    $('[data-project-repo]').href = repo;
+    const demo = $('[data-live]');
+    demo.hidden = !selected.live;
+    if (selected.live) demo.href = selected.live;
+    else demo.removeAttribute('href');
+    $('[data-tools]').open = false;
+    message('');
+    renderGallery();
+    main.scrollTop = 0;
+    $('[data-back]').focus({preventScroll:true});
+  }
+
+  function showImage(host, project, image) {
+    host.replaceChildren();
+    const story = stories[project.name];
+    if (!image) {
+      const poster = document.createElement('span');
+      poster.className = 'work-poster';
+      poster.dataset.design = project.name;
+      poster.innerHTML = `<strong>${story.title}</strong><small>${story.type}</small>`;
+      host.append(poster);
+      return;
+    }
+    const img = new Image();
+    img.alt = image.name;
+    img.src = image.src;
+    if (host.matches('.work-cover')) {
+      host.append(img);
+      return;
+    }
+    const zoom = document.createElement('button');
+    zoom.className = 'work-zoom';
+    zoom.append(img);
+    zoom.onclick = () => {
+      $('dialog img').src = image.src;
+      $('dialog img').alt = image.name;
+      dialog.showModal();
+    };
+    host.append(zoom);
+  }
+
   function renderGallery() {
     const allImages = screenshots();
-    for (const button of app.querySelectorAll('[data-project]')) {
-      const icon = button.querySelector('.project-choice-icon');
-      const cover = allImages.find(image => image.project === button.dataset.project);
-      if (!cover) {
-        icon.textContent = '⌘';
-      } else if (icon.firstElementChild?.getAttribute('src') !== cover.src) {
-        const thumbnail = new Image();
-        thumbnail.alt = '';
-        thumbnail.src = cover.src;
-        icon.replaceChildren(thumbnail);
-      }
-    }
+    const cover = project => ({
+      src: `assets/projects/${project.name.toLowerCase()}-cover.png`,
+      name: stories[project.name].title + ' — ' + stories[project.name].type
+    });
+    app.querySelectorAll('.work-cover').forEach((host,i) => showImage(host, PROJECTS[i], cover(PROJECTS[i])));
     const images = allImages.filter(image => image.project === selected.name);
+    const slides = images.slice(0, 4);
+    if (slides.length < 4 && selected.architectureImage) {
+      slides.push({src:selected.architectureImage.cached, name:selected.name + ' architecture'});
+    }
+    const strip = $('[data-pictures]');
+    function preview(index) {
+      const item = slides[index];
+      showImage($('[data-hero]'), selected, item);
+      $('[data-caption]').textContent = item ? (index + 1) + ' / ' + slides.length + '  —  ' + item.name : '';
+      [...strip.children].forEach((button,i) => button.setAttribute('aria-pressed', String(i === index)));
+    }
+    strip.replaceChildren(...slides.map((item,index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Show ' + item.name);
+      const thumbnail = new Image();
+      thumbnail.src = item.src;
+      thumbnail.alt = '';
+      button.append(thumbnail);
+      button.onclick = () => preview(index);
+      return button;
+    }));
+    preview(currentImage < slides.length ? currentImage : 0);
     currentImage = Math.min(currentImage, Math.max(0, images.length - 1));
     const image = images[currentImage];
     $('[data-gallery-empty]').hidden = Boolean(image);
@@ -169,67 +305,6 @@ export function mountPortfolioProjects(win) {
     }));
   }
 
-  async function renderReadme(project) {
-    readmeRequest?.abort();
-    const controller = new AbortController();
-    readmeRequest = controller;
-    readme.replaceChildren();
-    readmeStatus.textContent = 'Loading README…';
-
-    let markdown = readmes.get(project.name);
-    let statusText = '';
-    try {
-      const {compileProjectReadme} = await import('./projectReadme.js');
-      if (controller.signal.aborted) return;
-      if (!markdown) {
-        const raw = `https://raw.githubusercontent.com/the-onewho-knocks/${project.name}/HEAD/${project.readme ?? 'README.md'}`;
-        try {
-          const response = await fetch(raw, {signal:AbortSignal.any([controller.signal, AbortSignal.timeout(4500)])});
-          if (!response.ok) throw new Error('GitHub README unavailable');
-          markdown = await response.text();
-          readmes.set(project.name, markdown);
-        } catch {
-          if (controller.signal.aborted) return;
-          const response = await fetch(`assets/projects/${project.name}.md`, {signal:controller.signal});
-          if (!response.ok) throw new Error('Saved README unavailable');
-          markdown = await response.text();
-          statusText = 'Saved GitHub copy';
-        }
-      }
-      if (controller.signal.aborted) return;
-      readme.replaceChildren(compileProjectReadme(markdown, project));
-      readmeStatus.textContent = statusText;
-    } catch {
-      if (controller.signal.aborted) return;
-      readme.textContent = project.description;
-      readmeStatus.textContent = 'README unavailable. Showing project summary.';
-    }
-  }
-
-  function selectProject(project) {
-    selected = project;
-    currentImage = 0;
-    for (const button of app.querySelectorAll('[data-project]')) {
-      button.setAttribute('aria-current', String(button.dataset.project === project.name));
-    }
-    const repository = `${profile}/${project.name}`;
-    $('[data-project-location]').textContent = project.name;
-    $('[data-project-title]').textContent = project.name;
-    $('[data-project-description]').textContent = project.description;
-    $('[data-project-repo]').href = repository;
-    const stars = $('[data-project-stars]');
-    stars.hidden = !project.stars;
-    stars.href = `${repository}/stargazers`;
-    stars.textContent = `☆ ${project.stars ?? ''}`;
-    stars.setAttribute('aria-label', `${project.stars} stars on GitHub`);
-    $('[data-project-readme]').href = `${repository}#readme`;
-    $('.project-stack').innerHTML = project.stack.map(technology => `<li>${technology}</li>`).join('');
-    main.scrollTop = 0;
-    message('');
-    renderGallery();
-    renderReadme(project);
-  }
-
   async function addScreenshots(files) {
     if (uploading || !files.length) return;
     const project = selected.name;
@@ -244,6 +319,8 @@ export function mountPortfolioProjects(win) {
     try {
       await galleryReady;
       const images = await Promise.all(allowed.map(file => screenshotData(file, project)));
+      const addedAt = Date.now();
+      images.forEach((image, index) => { image.order = addedAt + index / images.length; });
       await galleryTransaction('readwrite', store => images.forEach(image => store.put(image)));
       local.push(...images);
       if (selected.name === project) currentImage = projectScreenshots().findIndex(image => image.id === images[0].id);
@@ -284,9 +361,31 @@ export function mountPortfolioProjects(win) {
     message('To publish the exported gallery, replace assets/projects/gallery.json and redeploy.');
   }
 
-  for (const button of app.querySelectorAll('[data-project]')) {
-    button.addEventListener('click', () => selectProject(PROJECTS.find(project => project.name === button.dataset.project)));
+  for (const button of app.querySelectorAll('[data-open-work]')) {
+    button.onclick = () => selectProject(Number(button.dataset.openWork));
   }
+  $('[data-menu]').onclick = () => toggleMenu(menu.hidden);
+  $('[data-back]').onclick = () => showList(detail.hidden ? 'selected' : null);
+  $('[data-switch]').onclick = () => showList(all ? 'selected' : 'all');
+  $('[data-manage]').onclick = () => {
+    toggleMenu(false);
+    $('[data-tools]').open = true;
+    $('[data-tools] summary').focus();
+    main.scrollTop = $('[data-tools]').offsetTop - 75;
+  };
+  for (const button of menu.querySelectorAll('[data-list]')) {
+    button.onclick = () => showList(button.dataset.list);
+  }
+  dialog.onclick = () => dialog.close();
+  app.addEventListener('click', event => {
+    if (!event.target.closest('.work-head')) toggleMenu(false);
+  });
+  app.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      toggleMenu(false);
+      $('[data-menu]').focus();
+    }
+  });
   upload.addEventListener('click', () => input.click());
   input.addEventListener('change', () => addScreenshots(input.files));
   gallery.addEventListener('dragover', event => {
@@ -315,14 +414,14 @@ export function mountPortfolioProjects(win) {
   const galleryReady = Promise.allSettled([
     fetch(galleryPath).then(response => response.ok ? response.json() : {}).then(data => {
       published = Object.values(data).flat().filter(item => item?.id && item.name &&
-        typeof item.src === 'string' && (/^assets\/projects\/[a-z0-9-]+\.webp$/.test(item.src) ||
+        typeof item.src === 'string' && (/^assets\/projects\/[a-z0-9-]+\.(?:webp|png)$/.test(item.src) ||
           imageFormats.some(format => item.src.startsWith(`data:${format};base64,`))));
     }),
     galleryTransaction('readonly', store => store.getAll()).then(images => {
-      local = [...new Map([...images, ...local].map(image => [image.id, image])).values()];
+      local = [...new Map([...images, ...local].map(image => [image.id, image])).values()]
+        .sort((a,b) => (a.order ?? 0) - (b.order ?? 0));
     })
   ]).then(renderGallery);
 
-  selectProject(selected);
-  return () => readmeRequest?.abort();
+  renderGallery();
 }
