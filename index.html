@@ -7,7 +7,8 @@
 <meta name="description" content="Interactive Fedora KDE Plasma desktop portfolio of Hardik Borse, backend and AI systems engineer: Go, Python, distributed systems, open source.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&family=Zen+Dots&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&family=Zen+Dots&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" href="src/boot.js" as="script">
 <link rel="stylesheet" href="style.css?v=studio1">
 <link rel="icon" type="image/svg+xml" href="fedora-logo.svg">
 </head>
@@ -153,8 +154,11 @@
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script async src="https://cdn.jsdelivr.net/npm/tsparticles-slim@2.12.0/tsparticles.slim.bundle.min.js"></script>
 <script type="importmap">
-  {"imports":{"./src/apps.js":"./src/apps.js?v=profile-native2","./src/projects.js":"./src/projects.js?v=webcovers1","./src/animations.js":"./src/animations.js?v=studio1"}}
+  {"imports":{"./src/apps.js":"./src/apps.js?v=profile-native2","./src/projects.js":"./src/projects.js?v=webcovers1","./src/animations.js":"./src/animations.js?v=boot2"}}
 </script>
-<script type="module" src="src/main.js"></script>
+<div id="bootStatus" role="status" hidden style="position:fixed;inset:0;z-index:2147483647;background:#191532;color:white;text-align:center;padding-top:45vh">
+  <span>Loading desktop…</span> <button hidden>Retry</button>
+</div>
+<script src="src/boot.js"></script>
 </body>
 </html>
