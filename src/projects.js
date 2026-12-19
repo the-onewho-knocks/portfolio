@@ -244,7 +244,7 @@ export function mountPortfolioProjects(win) {
   function renderGallery() {
     const allImages = screenshots();
     const cover = project => ({
-      src: `assets/projects/${project.name.toLowerCase()}-cover.png`,
+      src: `assets/projects/${project.name.toLowerCase()}-cover.webp`,
       name: stories[project.name].title + ' — ' + stories[project.name].type
     });
     app.querySelectorAll('.work-cover').forEach((host,i) => showImage(host, PROJECTS[i], cover(PROJECTS[i])));
